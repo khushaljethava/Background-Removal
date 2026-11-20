@@ -40,3 +40,13 @@
 
 # In App Review
 -keep class com.google.android.play.core.review.** { *; }
+
+# super_clipboard / super_native_extensions (classes called from native code via JNI)
+-keep class com.superlist.** { *; }
+
+# in_app_purchase (Google Play Billing)
+-keep class com.android.billingclient.** { *; }
+-keep class io.flutter.plugins.inapppurchase.** { *; }
+
+# receive_sharing_intent
+-keep class com.kasem.receive_sharing_intent.** { *; }
