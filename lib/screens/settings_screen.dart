@@ -6,6 +6,7 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../services/app_state_service.dart';
 import '../services/onnx_inference_service.dart';
+import '../services/pro_service.dart';
 import '../widgets/native_ad_widget.dart';
 import '../widgets/settings_card.dart';
 
@@ -19,12 +20,10 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   String _modelName = 'ormbg-ONNX';
-  String _modelSize = '168 MB';
+  String _modelSize = '84 MB';
   String _inputShape = '[1, 3, 1024, 1024]';
-  String _executionProvider = 'CPU';
   String _exportFormat = 'PNG';
   double _quality = 95;
-  double _resolution = 1024;
   bool _autoSaveToGallery = false;
 
   @override
@@ -44,6 +43,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _autoSaveToGallery = appState.autoSaveToGallery;
       _themeMode = appState.themeMode;
       _resolutionPreset = appState.resolutionPreset;
+      _exportFormat = appState.exportFormat;
+      _quality = appState.jpegQuality.toDouble();
     });
   }
 
@@ -83,29 +84,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     label: 'Status',
                     value: 'Active',
                     valueColor: AppColors.success,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-
-            // Performance
-            const SectionHeader(title: 'Performance', icon: Icons.speed),
-            SettingsCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Execution Provider',
-                    style: theme.textTheme.labelMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _ExecutionProviderSelector(
-                    value: _executionProvider,
-                    onChanged: (value) {
-                      setState(() => _executionProvider = value);
-                      HapticFeedback.lightImpact();
-                    },
                   ),
                 ],
               ),
@@ -213,12 +191,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: _exportFormat,
                     onChanged: (value) {
                       setState(() => _exportFormat = value);
+                      AppStateService().setExportFormat(value);
                       HapticFeedback.lightImpact();
                     },
                   ),
                   const SizedBox(height: AppSpacing.xxl),
                   Text(
-                    'Quality',
+                    'JPEG Quality',
                     style: theme.textTheme.labelMedium,
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -232,7 +211,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           divisions: 10,
                           onChanged: (value) =>
                               setState(() => _quality = value),
-                          onChangeEnd: (_) => HapticFeedback.lightImpact(),
+                          onChangeEnd: (v) {
+                            AppStateService().setJpegQuality(v.round());
+                            HapticFeedback.lightImpact();
+                          },
                         ),
                       ),
                       SizedBox(
@@ -309,6 +291,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: AppSpacing.xxl),
 
+            // Pro: remove ads
+            const SectionHeader(title: 'Go Pro', icon: Icons.workspace_premium),
+            SettingsCard(child: _ProTile()),
+            const SizedBox(height: AppSpacing.xxl),
+
             // Native ad
             const NativeAdWidget(),
             const SizedBox(height: AppSpacing.xxl),
@@ -377,7 +364,6 @@ class _ThemeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return FilterChip(
       label: Text(label),
       selected: isSelected,
@@ -411,43 +397,6 @@ class _ResolutionChip extends StatelessWidget {
   }
 }
 
-/// Execution provider selector.
-class _ExecutionProviderSelector extends StatelessWidget {
-  final String value;
-  final Function(String) onChanged;
-
-  const _ExecutionProviderSelector({
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final providers = ['CPU', 'NNAPI', 'CoreML'];
-
-    return Wrap(
-      spacing: AppSpacing.md,
-      children: providers.map((provider) {
-        final isSelected = provider == value;
-        return ChoiceChip(
-          label: Text(provider),
-          selected: isSelected,
-          onSelected: (_) => onChanged(provider),
-          backgroundColor:
-              Theme.of(context).colorScheme.surfaceContainerHigh,
-          selectedColor: AppColors.primaryContainer.withOpacity(0.15),
-          labelStyle: TextStyle(
-            color: isSelected
-                ? AppColors.primaryContainer
-                : Theme.of(context).colorScheme.onSurface,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
 /// Export format selector.
 class _FormatSelector extends StatelessWidget {
   final String value;
@@ -460,7 +409,7 @@ class _FormatSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formats = ['PNG', 'WEBP'];
+    final formats = ['PNG', 'JPEG'];
 
     return Wrap(
       spacing: AppSpacing.md,
@@ -481,6 +430,63 @@ class _FormatSelector extends StatelessWidget {
           ),
         );
       }).toList(),
+    );
+  }
+}
+
+/// "Remove ads" purchase + restore. Shows a thank-you once Pro.
+class _ProTile extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final pro = ProService();
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppStateService.proNotifier,
+      builder: (context, isPro, _) {
+        if (isPro) {
+          return const ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.verified, color: AppColors.success),
+            title: Text('Pro unlocked'),
+            subtitle: Text('No ads · free HD re-processing'),
+          );
+        }
+        return ValueListenableBuilder(
+          valueListenable: pro.product,
+          builder: (context, product, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Remove all ads and unlock free HD re-processing.',
+                  style: theme.textTheme.bodyMedium),
+              const SizedBox(height: AppSpacing.md),
+              Row(children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: product == null ? null : pro.buy,
+                    child: Text(product == null
+                        ? 'Store unavailable'
+                        : 'Remove ads · ${product.price}'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                TextButton(
+                    onPressed: pro.restore, child: const Text('Restore')),
+              ]),
+              ValueListenableBuilder<String?>(
+                valueListenable: pro.error,
+                builder: (context, error, _) => error == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: Text(error,
+                            style: theme.textTheme.bodySmall
+                                ?.copyWith(color: theme.colorScheme.error)),
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

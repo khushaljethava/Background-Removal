@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
+import 'package:share_plus/share_plus.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../services/app_state_service.dart';
@@ -9,6 +11,7 @@ import '../services/onnx_inference_service.dart';
 import '../services/image_processing_service.dart';
 import '../services/history_service.dart';
 import '../services/result_cache.dart';
+import '../widgets/native_ad_widget.dart';
 
 /// Batch processing screen — processes multiple images sequentially,
 /// auto-saves all results to gallery.
@@ -22,7 +25,7 @@ class BatchProcessingScreen extends StatefulWidget {
 }
 
 class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
-  final OnnxInferenceService _onnxService = OnnxInferenceService();
+  final List<XFile> _outputs = []; // for "Share all"
   int _completedCount = 0;
   int _failedCount = 0;
   bool _isDone = false;
@@ -37,7 +40,7 @@ class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
 
   Future<void> _processBatch() async {
     try {
-      await _onnxService.initSession();
+      await OnnxInferenceService().initSession();
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -48,8 +51,11 @@ class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
       return;
     }
 
+    final maxDimension = AppStateService().resolutionMaxDimension;
+    int saveFailures = 0;
+
     for (int i = 0; i < widget.imageFiles.length; i++) {
-      if (_isCancelled) break;
+      if (_isCancelled || !mounted) return;
 
       setState(() {
         _statusText = 'Processing ${i + 1} of ${widget.imageFiles.length}...';
@@ -57,50 +63,46 @@ class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
 
       try {
         final file = widget.imageFiles[i];
-        final originalImage = await ImageProcessingService.loadImage(file);
-        if (_isCancelled) break;
+        final resultPngBytes = await ImageProcessingService.removeBackground(
+            file,
+            maxDimension: maxDimension);
+        if (_isCancelled || !mounted) return;
 
-        final inputTensor =
-            await ImageProcessingService.preprocessImage(originalImage);
-        if (_isCancelled) break;
-
-        final maskData = await _onnxService.runInference(inputTensor);
-        if (_isCancelled) break;
-
-        final resultPngBytes = await ImageProcessingService.postprocessMask(
-          originalImage: originalImage,
-          maskData: maskData,
-        );
-        if (_isCancelled) break;
-
-        // Cache result and save to history
-        ResultCache().put(file.path, resultPngBytes);
+        ResultCache().put(ResultCache.keyFor(file), resultPngBytes);
         await HistoryService().addResult(
           originalPath: file.path,
           resultPngBytes: resultPngBytes,
         );
 
-        // Save to gallery
         try {
           final dir = await Directory.systemTemp.createTemp('bg_batch');
           final outFile = File(
               '${dir.path}/bg_removed_${DateTime.now().millisecondsSinceEpoch}.png');
           await outFile.writeAsBytes(resultPngBytes);
+          _outputs.add(XFile(outFile.path));
           await Gal.putImage(outFile.path, album: 'BG Remover');
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('Batch save to gallery failed: $e');
+          saveFailures++;
+        }
 
         await AppStateService().incrementProcessCount();
-        setState(() => _completedCount++);
+        if (mounted) setState(() => _completedCount++);
       } catch (e) {
-        setState(() => _failedCount++);
+        debugPrint('Batch item failed: $e');
+        if (mounted) setState(() => _failedCount++);
       }
     }
 
     if (mounted) {
       HapticFeedback.heavyImpact();
+      final saved = _completedCount - saveFailures;
       setState(() {
         _isDone = true;
-        _statusText = 'Done! $_completedCount saved to Photos';
+        _statusText = saveFailures == 0
+            ? 'Done! $saved saved to Photos'
+            : 'Done! $saved saved to Photos, $saveFailures could not be saved '
+                '(still in History)';
       });
     }
   }
@@ -177,11 +179,28 @@ class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
               const SizedBox(height: AppSpacing.huge),
 
               if (_isDone)
-                FilledButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.check, size: 20),
-                  label: const Text('Done'),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    if (_outputs.isNotEmpty)
+                      OutlinedButton.icon(
+                        onPressed: () => Share.shareXFiles(_outputs),
+                        icon: const Icon(Icons.share, size: 20),
+                        label: Text('Share all (${_outputs.length})'),
+                      ),
+                    FilledButton.icon(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.check, size: 20),
+                      label: const Text('Done'),
+                    ),
+                  ],
                 ),
+
+              const SizedBox(height: AppSpacing.xl),
+
+              // Native Advanced ad — batch runs are long waits
+              const NativeAdWidget(),
             ],
           ),
         ),

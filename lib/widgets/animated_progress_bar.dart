@@ -1,4 +1,3 @@
-import 'dart:math' show pi;
 import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 
@@ -35,7 +34,6 @@ class AnimatedProgressBar extends StatelessWidget {
           Row(
             children: steps.asMap().entries.map((entry) {
               final index = entry.key;
-              final step = entry.value;
               final isCompleted = index < currentStep;
               final isCurrent = index == currentStep;
 

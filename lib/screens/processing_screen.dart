@@ -12,18 +12,22 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../services/admob_service.dart';
 import '../services/app_state_service.dart';
-import '../services/onnx_inference_service.dart';
 import '../services/image_processing_service.dart';
 import '../services/history_service.dart';
 import '../services/result_cache.dart';
 import '../widgets/animated_progress_bar.dart';
+import '../widgets/native_ad_widget.dart';
 
 /// Processing screen with split view, step progress pipeline,
 /// and real-time inference timer.
 class ProcessingScreen extends StatefulWidget {
   final File imageFile;
 
-  const ProcessingScreen({super.key, required this.imageFile});
+  /// Overrides the Settings resolution (HD re-process).
+  final int? maxDimension;
+
+  const ProcessingScreen(
+      {super.key, required this.imageFile, this.maxDimension});
 
   @override
   State<ProcessingScreen> createState() => _ProcessingScreenState();
@@ -31,8 +35,6 @@ class ProcessingScreen extends StatefulWidget {
 
 class _ProcessingScreenState extends State<ProcessingScreen>
     with TickerProviderStateMixin {
-  final OnnxInferenceService _onnxService = OnnxInferenceService();
-
   String _statusText = 'Preparing...';
   double _progress = 0.0;
   int _currentStep = 0;
@@ -102,59 +104,23 @@ class _ProcessingScreenState extends State<ProcessingScreen>
   Future<void> _runPipeline({bool isRetry = false}) async {
     final maxDimension = isRetry
         ? 512
-        : AppStateService().resolutionMaxDimension;
+        : widget.maxDimension ?? AppStateService().resolutionMaxDimension;
     try {
-      await Future.delayed(Duration.zero);
-
-      _updateStep(0, 'Loading AI model...');
-      await _onnxService.initSession();
-      if (_isCancelled) return;
-      setState(() => _progress = 0.25);
-
-      await Future.delayed(Duration.zero);
-      if (_isCancelled) return;
-
-      _updateStep(1, 'Preparing session...');
-      setState(() => _progress = 0.4);
-
-      await Future.delayed(Duration.zero);
-      if (_isCancelled) return;
-
-      _updateStep(2, 'Preprocessing image...');
-      final originalImage = await ImageProcessingService.loadImage(
-          widget.imageFile, maxDimension: maxDimension);
-      if (_isCancelled) return;
-
-      final inputTensor =
-          await ImageProcessingService.preprocessImage(originalImage);
-      if (_isCancelled) return;
-
-      setState(() => _progress = 0.5);
-
-      await Future.delayed(Duration.zero);
-      if (_isCancelled) return;
-
-      _updateStep(3, 'Running neural network...');
-      final maskData = await _onnxService.runInference(inputTensor);
-      if (_isCancelled) return;
-
-      setState(() => _progress = 0.85);
-
-      await Future.delayed(Duration.zero);
-      if (_isCancelled) return;
-
-      _updateStep(4, 'Generating result...');
-      final resultPngBytes = await ImageProcessingService.postprocessMask(
-        originalImage: originalImage,
-        maskData: maskData,
-        edgeFeatherRadius: AppConstants.edgeFeatherRadius,
+      final resultPngBytes = await ImageProcessingService.removeBackground(
+        widget.imageFile,
+        maxDimension: maxDimension,
+        onStep: (step) => switch (step) {
+          PipelineStep.loadModel => _setStage(1, 'Loading AI model...', 0.1),
+          PipelineStep.preprocess =>
+            _setStage(2, 'Preprocessing image...', 0.3),
+          PipelineStep.inference =>
+            _setStage(3, 'Running neural network...', 0.5),
+          PipelineStep.postprocess =>
+            _setStage(4, 'Generating result...', 0.85),
+        },
       );
-      if (_isCancelled) return;
-
+      if (_isCancelled || !mounted) return;
       setState(() => _progress = 1.0);
-
-      await Future.delayed(Duration.zero);
-      if (_isCancelled) return;
 
       // Increment process counter and show ads based on frequency
       final appState = AppStateService();
@@ -168,7 +134,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
       if (_isCancelled) return;
 
       // Save result to cache and history
-      ResultCache().put(widget.imageFile.path, resultPngBytes);
+      ResultCache().put(ResultCache.keyFor(widget.imageFile), resultPngBytes);
       await HistoryService().addResult(
         originalPath: widget.imageFile.path,
         resultPngBytes: resultPngBytes,
@@ -183,7 +149,15 @@ class _ProcessingScreenState extends State<ProcessingScreen>
               '${dir.path}/bg_removed_${DateTime.now().millisecondsSinceEpoch}.png');
           await file.writeAsBytes(resultPngBytes);
           await Gal.putImage(file.path);
-        } catch (_) {}
+        } catch (e) {
+          // Root ScaffoldMessenger: the snackbar survives the route change.
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text('Auto-save to Photos failed: $e'),
+              behavior: SnackBarBehavior.floating,
+            ));
+          }
+        }
       }
 
       HapticFeedback.heavyImpact();
@@ -264,11 +238,12 @@ class _ProcessingScreenState extends State<ProcessingScreen>
     return msg;
   }
 
-  void _updateStep(int step, String status) {
+  void _setStage(int step, String status, double progress) {
     if (mounted && !_isCancelled) {
       setState(() {
         _currentStep = step;
         _statusText = status;
+        _progress = progress;
       });
     }
   }
@@ -363,6 +338,12 @@ class _ProcessingScreenState extends State<ProcessingScreen>
               ),
             ),
 
+            // Native Advanced ad — shown while the user waits (0 height until loaded)
+            const Padding(
+              padding: AppSpacing.paddingHorizontalXl,
+              child: NativeAdWidget(),
+            ),
+
             const SizedBox(height: AppSpacing.lg),
             // Bottom info section
             Container(
@@ -381,7 +362,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                   Container(width: 1, height: 24, color: AppColors.outlineVariant.withOpacity(0.2)),
                   _InfoItem(label: 'LATENCY', value: _formatElapsedTime(_elapsedMs)),
                   Container(width: 1, height: 24, color: AppColors.outlineVariant.withOpacity(0.2)),
-                  _InfoItem(label: 'PRECISION', value: 'FP32'),
+                  _InfoItem(label: 'PRECISION', value: 'FP16'),
                 ],
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../services/admob_service.dart';
+import '../services/app_state_service.dart';
 
 /// A native ad widget that blends with the app's dark theme.
 ///
@@ -25,7 +26,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget> {
   }
 
   void _loadNativeAd() {
-    if (kIsWeb) return;
+    if (kIsWeb || AppStateService().isPro) return;
 
     _nativeAd = NativeAd(
       adUnitId: AdMobService().nativeAdUnitId,
@@ -64,20 +65,25 @@ class _NativeAdWidgetState extends State<NativeAdWidget> {
     if (kIsWeb) return const SizedBox.shrink();
     if (!_isLoaded || _nativeAd == null) return const SizedBox.shrink();
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.05),
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppStateService.proNotifier,
+      builder: (context, isPro, child) =>
+          isPro ? const SizedBox.shrink() : child!,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.05),
+          ),
         ),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          height: 120,
-          child: AdWidget(ad: _nativeAd!),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 120,
+            child: AdWidget(ad: _nativeAd!),
+          ),
         ),
       ),
     );

@@ -383,7 +383,7 @@ class _DashedBorderPainter extends CustomPainter {
       );
       
       final segmentEndDistance = ((currentDistance + (isDrawing ? dashWidth : dashSpace))
-          .clamp(0.0, distance) as double);
+          .clamp(0.0, distance));
       final segmentEnd = Offset(
         start.dx + unitX * segmentEndDistance,
         start.dy + unitY * segmentEndDistance,
@@ -479,7 +479,6 @@ class _ActionChipState extends State<_ActionChip> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final bgColor = widget.isAccent
         ? AppColors.secondaryContainer.withOpacity(0.15)

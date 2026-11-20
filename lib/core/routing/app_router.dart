@@ -25,6 +25,14 @@ class ResultScreenArgs {
   });
 }
 
+/// Processing route extra: plain [File], or this to override resolution
+/// (e.g. HD re-process after a rewarded ad).
+class ProcessingArgs {
+  final File imageFile;
+  final int? maxDimension;
+  const ProcessingArgs(this.imageFile, {this.maxDimension});
+}
+
 /// App router configuration using go_router.
 final GoRouter appRouter = GoRouter(
   initialLocation:
@@ -54,10 +62,13 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: RouteNames.processing,
       pageBuilder: (context, state) {
-        final imageFile = state.extra as File;
+        final extra = state.extra;
+        final args =
+            extra is ProcessingArgs ? extra : ProcessingArgs(extra as File);
         return CustomTransitionPage(
           key: state.pageKey,
-          child: ProcessingScreen(imageFile: imageFile),
+          child: ProcessingScreen(
+              imageFile: args.imageFile, maxDimension: args.maxDimension),
           transitionsBuilder: _fadeTransition,
         );
       },

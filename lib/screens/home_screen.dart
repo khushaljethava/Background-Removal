@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import '../core/constants/app_constants.dart';
 import '../core/routing/app_router.dart';
 import '../core/routing/route_names.dart';
@@ -34,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen>
   List<File> _recentImages = [];
   bool _isModelReady = false;
   int _currentNavIndex = 0;
+  StreamSubscription<List<SharedMediaFile>>? _shareSub;
 
   @override
   void initState() {
@@ -42,6 +45,35 @@ class _HomeScreenState extends State<HomeScreen>
 
     _initModel();
     WidgetsBinding.instance.addPostFrameCallback((_) => _retrieveLostData());
+    _listenForSharedImages();
+  }
+
+  /// Images shared into the app ("Share → BG Remover"). Android only;
+  /// iOS needs a Share Extension target.
+  void _listenForSharedImages() {
+    if (!Platform.isAndroid) return;
+    final intent = ReceiveSharingIntent.instance;
+    intent.getInitialMedia().then((files) {
+      _openShared(files);
+      intent.reset();
+    }, onError: (Object e) {
+      debugPrint('Share intent failed: $e');
+    });
+    _shareSub = intent.getMediaStream().listen(_openShared,
+        onError: (Object e) => debugPrint('Share stream failed: $e'));
+  }
+
+  void _openShared(List<SharedMediaFile> shared) {
+    final files = shared
+        .where((f) => f.type == SharedMediaType.image)
+        .map((f) => File(f.path))
+        .toList();
+    if (files.isEmpty || !mounted) return;
+    if (files.length == 1) {
+      _navigateToProcessing(files.first);
+    } else {
+      context.push(RouteNames.batch, extra: files);
+    }
   }
 
   @override
@@ -68,6 +100,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _shareSub?.cancel();
     super.dispose();
   }
 
@@ -253,9 +286,8 @@ class _HomeScreenState extends State<HomeScreen>
     });
 
     // Check cache first
-    final cache = ResultCache();
-    if (cache.contains(imageFile.path)) {
-      final cachedResult = cache.get(imageFile.path)!;
+    final cachedResult = ResultCache().get(ResultCache.keyFor(imageFile));
+    if (cachedResult != null) {
       if (mounted) {
         context.push(
           RouteNames.result,
@@ -411,21 +443,9 @@ class _HomeScreenState extends State<HomeScreen>
                         const Spacer(flex: 1),
 
                         // Model status badge
-                        ValueListenableBuilder<double>(
-                          valueListenable:
-                              OnnxInferenceService().downloadProgress,
-                          builder: (context, progress, child) {
-                            final isDownloading =
-                                progress > 0 && progress < 1.0;
-                            if (_isModelReady) {
-                              return StatusBadge.modelReady();
-                            } else if (isDownloading) {
-                              return StatusBadge.downloading(progress);
-                            } else {
-                              return StatusBadge.initializing();
-                            }
-                          },
-                        ),
+                        _isModelReady
+                            ? StatusBadge.modelReady()
+                            : StatusBadge.initializing(),
                       ],
                     ),
                   ),

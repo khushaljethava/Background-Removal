@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/routing/app_router.dart';
 import 'services/admob_service.dart';
 import 'services/app_state_service.dart';
 import 'services/history_service.dart';
+import 'services/pro_service.dart';
 
-/// AdMob App ID: ca-app-pub-5206098172306110~8826833778
+/// AdMob App ID: ca-app-pub-1875938045281064~1329775291
 ///
 /// IMPORTANT: You must add this App ID to your platform configurations:
 ///
 /// Android - android/app/src/main/AndroidManifest.xml:
 /// <meta-data
 ///   android:name="com.google.android.gms.ads.APPLICATION_ID"
-///   android:value="ca-app-pub-5206098172306110~8826833778" />
+///   android:value="ca-app-pub-1875938045281064~1329775291" />
 ///
 /// iOS - ios/Runner/Info.plist:
 /// <key>GADApplicationIdentifier</key>
-/// <string>ca-app-pub-5206098172306110~8826833778</string>
+/// <string>ca-app-pub-1875938045281064~1329775291</string>
 
 void main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +35,9 @@ void main() async {
 
   // Load history index in background
   HistoryService().load();
+
+  // Store connection for the "Remove ads" purchase (background)
+  ProService().init();
 
   // Set preferred orientations
   SystemChrome.setPreferredOrientations([

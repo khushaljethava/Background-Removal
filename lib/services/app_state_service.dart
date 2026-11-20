@@ -25,6 +25,7 @@ class AppStateService {
   Future<void> init() async {
     _prefs ??= await SharedPreferences.getInstance();
     themeModeNotifier.value = _prefs?.getString(_keyThemeMode) ?? 'system';
+    proNotifier.value = _prefs?.getBool(_keyIsPro) ?? false;
   }
 
   // --- Process counter (for smart ad frequency) ---
@@ -161,6 +162,44 @@ class AppStateService {
       default:
         return 1024;
     }
+  }
+
+  // --- JPEG export quality (Settings slider) ---
+
+  static const String _keyJpegQuality = 'jpeg_quality';
+
+  int get jpegQuality => _prefs?.getInt(_keyJpegQuality) ?? 95;
+
+  Future<void> setJpegQuality(int value) async {
+    await init();
+    await _prefs!.setInt(_keyJpegQuality, value);
+  }
+
+  // --- Default export format ('PNG' | 'JPEG', Settings dropdown) ---
+
+  static const String _keyExportFormat = 'export_format';
+
+  String get exportFormat => _prefs?.getString(_keyExportFormat) ?? 'PNG';
+
+  Future<void> setExportFormat(String value) async {
+    await init();
+    await _prefs!.setString(_keyExportFormat, value);
+  }
+
+  // --- Pro (remove ads) ---
+
+  static const String _keyIsPro = 'is_pro';
+
+  /// UI listens to this to hide ad widgets instantly after purchase.
+  static final ValueNotifier<bool> proNotifier = ValueNotifier<bool>(false);
+
+  bool get isPro => _prefs?.getBool(_keyIsPro) ?? false;
+
+  // ponytail: local flag only; add server receipt validation if piracy matters.
+  Future<void> setPro(bool value) async {
+    await init();
+    await _prefs!.setBool(_keyIsPro, value);
+    proNotifier.value = value;
   }
 
   // --- Tips (first-time / how to use) ---

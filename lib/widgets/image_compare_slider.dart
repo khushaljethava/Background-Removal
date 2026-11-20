@@ -21,7 +21,6 @@ class ImageCompareSlider extends StatefulWidget {
 
 class _ImageCompareSliderState extends State<ImageCompareSlider> {
   double _sliderPosition = 0.5;
-  bool _isDragging = false;
 
   @override
   Widget build(BuildContext context) {
@@ -39,49 +38,31 @@ class _ImageCompareSliderState extends State<ImageCompareSlider> {
       );
     }
 
-    return GestureDetector(
-      onHorizontalDragStart: (_) => setState(() => _isDragging = true),
-      onHorizontalDragEnd: (_) => setState(() => _isDragging = false),
-      onHorizontalDragUpdate: (details) {
-        setState(() {
-          _sliderPosition += details.delta.dx / context.size!.width;
-          _sliderPosition = _sliderPosition.clamp(0.0, 1.0);
-        });
-      },
-      onTapDown: (details) {
-        setState(() {
-          _sliderPosition = details.localPosition.dx / context.size!.width;
-          _isDragging = true;
-        });
-      },
-      onTapUp: (_) => setState(() => _isDragging = false),
-      child: Stack(
-        children: [
-          // Before image (full width, clipped)
-          ClipRect(
-            clipper: _ImageClipper(
-              widthFraction: _sliderPosition,
-            ),
-            child: Image.file(
-              widget.beforeImage,
-              fit: BoxFit.contain,
-              cacheWidth: 1440,
-              cacheHeight: 1440,
-              filterQuality: FilterQuality.medium,
-              width: double.infinity,
-              height: double.infinity,
-            ),
-          ),
-          
-          // After image (shown on right side)
-          Positioned.fill(
-            child: ClipRect(
+    // LayoutBuilder: context.size is unavailable during the first build.
+    return LayoutBuilder(builder: (context, constraints) {
+      final size = constraints.biggest;
+      return GestureDetector(
+        onHorizontalDragUpdate: (details) {
+          setState(() {
+            _sliderPosition += details.delta.dx / size.width;
+            _sliderPosition = _sliderPosition.clamp(0.0, 1.0);
+          });
+        },
+        onTapDown: (details) {
+          setState(() {
+            _sliderPosition =
+                (details.localPosition.dx / size.width).clamp(0.0, 1.0);
+          });
+        },
+        child: Stack(
+          children: [
+            // Before image (full width, clipped)
+            ClipRect(
               clipper: _ImageClipper(
-                widthFraction: 1.0 - _sliderPosition,
-                alignRight: true,
+                widthFraction: _sliderPosition,
               ),
-              child: Image.memory(
-                widget.afterImageBytes,
+              child: Image.file(
+                widget.beforeImage,
                 fit: BoxFit.contain,
                 cacheWidth: 1440,
                 cacheHeight: 1440,
@@ -90,75 +71,94 @@ class _ImageCompareSliderState extends State<ImageCompareSlider> {
                 height: double.infinity,
               ),
             ),
-          ),
-          
-          // Divider line
-          Positioned(
-            left: _sliderPosition * context.size!.width - 2,
-            top: 0,
-            bottom: 0,
-            child: Container(
-              width: 4,
-              decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
-                    blurRadius: 8,
-                    spreadRadius: 2,
-                  ),
-                ],
+
+            // After image (shown on right side)
+            Positioned.fill(
+              child: ClipRect(
+                clipper: _ImageClipper(
+                  widthFraction: 1.0 - _sliderPosition,
+                  alignRight: true,
+                ),
+                child: Image.memory(
+                  widget.afterImageBytes,
+                  fit: BoxFit.contain,
+                  cacheWidth: 1440,
+                  cacheHeight: 1440,
+                  filterQuality: FilterQuality.medium,
+                  width: double.infinity,
+                  height: double.infinity,
+                ),
               ),
             ),
-          ),
-          
-          // Divider handle
-          Positioned(
-            left: _sliderPosition * context.size!.width - 24,
-            top: (context.size!.height / 2) - 24,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.primaryContainer,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.4),
-                    blurRadius: 12,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.compare_arrows,
-                color: AppColors.background,
-                size: 24,
+
+            // Divider line
+            Positioned(
+              left: _sliderPosition * size.width - 2,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryContainer,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.3),
+                      blurRadius: 8,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          
-          // Labels
-          Positioned(
-            left: 16,
-            top: 16,
-            child: _LabelChip(
-              label: 'Original',
-              icon: Icons.image,
+
+            // Divider handle
+            Positioned(
+              left: _sliderPosition * size.width - 24,
+              top: (size.height / 2) - 24,
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primaryContainer,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.4),
+                      blurRadius: 12,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.compare_arrows,
+                  color: AppColors.background,
+                  size: 24,
+                ),
+              ),
             ),
-          ),
-          Positioned(
-            right: 16,
-            top: 16,
-            child: _LabelChip(
-              label: 'Result',
-              icon: Icons.auto_fix_high,
-              isAccent: true,
+
+            // Labels
+            Positioned(
+              left: 16,
+              top: 16,
+              child: _LabelChip(
+                label: 'Original',
+                icon: Icons.image,
+              ),
             ),
-          ),
-        ],
-      ),
-    );
+            Positioned(
+              right: 16,
+              top: 16,
+              child: _LabelChip(
+                label: 'Result',
+                icon: Icons.auto_fix_high,
+                isAccent: true,
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }
 
@@ -211,9 +211,7 @@ class _LabelChip extends StatelessWidget {
     final bgColor = isAccent
         ? AppColors.primaryContainer.withOpacity(0.2)
         : Colors.black.withOpacity(0.5);
-    final fgColor = isAccent
-        ? AppColors.primaryContainer
-        : Colors.white;
+    final fgColor = isAccent ? AppColors.primaryContainer : Colors.white;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

@@ -7,7 +7,6 @@ import '../core/constants/app_constants.dart';
 import '../core/routing/app_router.dart';
 import '../core/routing/route_names.dart';
 import '../core/theme/app_colors.dart';
-import '../core/theme/app_decorations.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/responsive/responsive_layout.dart';
 import '../services/app_state_service.dart';

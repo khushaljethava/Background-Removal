@@ -37,7 +37,7 @@ class AdMobService {
           ? 'ca-app-pub-3940256099942544/6300978111'
           : 'ca-app-pub-3940256099942544/2934735716';
     }
-    return 'ca-app-pub-5206098172306110/2536757594';
+    return 'ca-app-pub-1875938045281064/2353540360';
   }
 
   String get interstitialAdUnitId {
@@ -47,9 +47,7 @@ class AdMobService {
           ? 'ca-app-pub-3940256099942544/1033173712'
           : 'ca-app-pub-3940256099942544/4411468910';
     }
-    return _isAndroid
-        ? 'ca-app-pub-5206098172306110/XXXXXXXXXX'
-        : 'ca-app-pub-5206098172306110/XXXXXXXXXX';
+    return 'ca-app-pub-1875938045281064/4558573865';
   }
 
   String get rewardedAdUnitId {
@@ -59,9 +57,7 @@ class AdMobService {
           ? 'ca-app-pub-3940256099942544/5224354917'
           : 'ca-app-pub-3940256099942544/1712485313';
     }
-    return _isAndroid
-        ? 'ca-app-pub-5206098172306110/XXXXXXXXXX'
-        : 'ca-app-pub-5206098172306110/XXXXXXXXXX';
+    return 'ca-app-pub-1875938045281064/5526498611';
   }
 
   String get nativeAdUnitId {
@@ -71,7 +67,7 @@ class AdMobService {
           ? 'ca-app-pub-3940256099942544/2247696110'
           : 'ca-app-pub-3940256099942544/3986624511';
     }
-    return 'ca-app-pub-5206098172306110/6870101304';
+    return 'ca-app-pub-1875938045281064/9190411457';
   }
 
   String get rewardedInterstitialAdUnitId {
@@ -81,7 +77,7 @@ class AdMobService {
           ? 'ca-app-pub-3940256099942544/5354046379'
           : 'ca-app-pub-3940256099942544/6978759866';
     }
-    return 'ca-app-pub-5206098172306110/1908914084';
+    return 'ca-app-pub-1875938045281064/5718070300';
   }
 
   // --- Initialize ---
@@ -155,7 +151,7 @@ class AdMobService {
   /// Shows interstitial only if the process count warrants it (every 3rd use).
   /// If user earned "skip next" via rewarded ad, this show is skipped and flag is cleared.
   Future<bool> showInterstitialIfDue() async {
-    if (kIsWeb) return false;
+    if (kIsWeb || AppStateService().isPro) return false;
     final appState = AppStateService();
     if (appState.skipNextInterstitial) {
       await appState.setSkipNextInterstitial(false);
@@ -262,7 +258,7 @@ class AdMobService {
 
   /// Shows rewarded interstitial if the process count warrants it (every 5th use).
   Future<bool> showRewardedInterstitialIfDue() async {
-    if (kIsWeb) return false;
+    if (kIsWeb || AppStateService().isPro) return false;
     final appState = AppStateService();
     if (!appState.shouldShowRewardedInterstitial) return false;
     return await _showRewardedInterstitial();
@@ -314,7 +310,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   }
 
   void _loadBannerAd() {
-    if (kIsWeb) return;
+    if (kIsWeb || AppStateService().isPro) return;
     _bannerAd = AdMobService().createBannerAd(
       listener: BannerAdListener(
         onAdLoaded: (ad) {
@@ -339,13 +335,19 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) return const SizedBox.shrink();
-    if (!_isLoaded || _bannerAd == null) return const SizedBox.shrink();
-
-    return Container(
-      alignment: Alignment.center,
-      width: _bannerAd!.size.width.toDouble(),
-      height: _bannerAd!.size.height.toDouble(),
-      child: AdWidget(ad: _bannerAd!),
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppStateService.proNotifier,
+      builder: (context, isPro, _) {
+        if (isPro || !_isLoaded || _bannerAd == null) {
+          return const SizedBox.shrink();
+        }
+        return Container(
+          alignment: Alignment.center,
+          width: _bannerAd!.size.width.toDouble(),
+          height: _bannerAd!.size.height.toDouble(),
+          child: AdWidget(ad: _bannerAd!),
+        );
+      },
     );
   }
 }
