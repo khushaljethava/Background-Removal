@@ -11,6 +11,7 @@ import 'package:bg_remover/services/image_processing_service.dart';
 import 'package:bg_remover/services/project_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -47,14 +48,6 @@ void main() {
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  Future<void> settle(WidgetTester tester, {int turns = 120}) async {
-    for (var i = 0; i < turns; i++) {
-      await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 10)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-  }
-
   Future<void> pump(WidgetTester tester, RemoveBg removeBg) async {
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light,
@@ -68,11 +61,12 @@ void main() {
       (tester) async {
     await setup();
     await pump(tester, (f, {required maxDimension}) async => png);
-    await settle(tester);
+    await settle(tester, until: () => shows('Save all'));
     expect(store.projects.value, hasLength(3));
     expect(io.saved, isEmpty);
     await tester.tap(find.text('Save all'));
-    await settle(tester);
+    await settle(tester, until: () => io.saved.length == 3);
+    await settle(tester, turns: 10);
     expect(io.saved, hasLength(3));
     expect(AppStateService().saveCount, 1); // one action, one count
   });
@@ -80,7 +74,7 @@ void main() {
   testWidgets('auto-save on: gallery called per image', (tester) async {
     await setup(autoSave: true);
     await pump(tester, (f, {required maxDimension}) async => png);
-    await settle(tester);
+    await settle(tester, until: () => shows('Saved'));
     expect(io.saved, hasLength(3));
     expect(find.text('Save all'), findsNothing);
     expect(find.text('Saved'), findsOneWidget);
@@ -97,13 +91,12 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Stop'));
     gate.complete(png);
-    await settle(tester);
+    await settle(tester, until: () => shows('Save all'));
     expect(calls, 1);
     expect(store.projects.value, hasLength(1));
   });
 
-  testWidgets('a failed item is shown and the others continue',
-      (tester) async {
+  testWidgets('a failed item is shown and the others continue', (tester) async {
     await setup();
     var calls = 0;
     await pump(tester, (f, {required maxDimension}) async {
@@ -111,7 +104,7 @@ void main() {
       if (calls == 2) throw NoSubjectException();
       return png;
     });
-    await settle(tester);
+    await settle(tester, until: () => shows('Save all'));
     expect(store.projects.value, hasLength(2));
     expect(find.text('No clear subject'), findsOneWidget);
   });

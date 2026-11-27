@@ -11,5 +11,6 @@ void main() {
     expect(AppTheme.dark.textTheme.titleLarge!.fontFamily, 'Nunito');
   });
 
-  test('app name constant', () => expect(kAppName, 'Photo Background Cleaner AI'));
+  test('app name constant',
+      () => expect(kAppName, 'Photo Background Cleaner AI'));
 }

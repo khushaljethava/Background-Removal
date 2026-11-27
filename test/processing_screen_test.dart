@@ -10,6 +10,7 @@ import 'package:bg_remover/services/image_processing_service.dart';
 import 'package:bg_remover/services/project_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -59,20 +60,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  /// Lets real file IO in the store finish, then settles frames.
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 30; i++) {
-      await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
-
   testWidgets('success saves a project and opens the editor', (tester) async {
     await pump(tester, (f, {required maxDimension}) async => cutout);
-    await settle(tester);
+    await settle(tester,
+        until: () =>
+            store.projects.value.isNotEmpty &&
+            shows('editor ${store.projects.value.single.id}'));
     expect(store.projects.value, hasLength(1));
-    expect(find.text('editor ${store.projects.value.single.id}'),
-        findsOneWidget);
+    expect(
+        find.text('editor ${store.projects.value.single.id}'), findsOneWidget);
   });
 
   testWidgets('no subject shows friendly message and saves nothing',
@@ -97,7 +93,7 @@ void main() {
     expect(dims, [4096]);
     expect(find.text('Try again'), findsOneWidget);
     await tester.tap(find.text('Try a smaller version'));
-    await settle(tester);
+    await settle(tester, until: () => store.projects.value.isNotEmpty);
     expect(dims, [4096, 2048]);
     expect(store.projects.value, hasLength(1));
   });

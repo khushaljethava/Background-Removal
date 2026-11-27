@@ -7,6 +7,7 @@ import 'package:bg_remover/screens/projects_screen.dart';
 import 'package:bg_remover/services/project_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
@@ -30,14 +31,6 @@ void main() {
       }
     });
     return out;
-  }
-
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 30; i++) {
-      await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 10)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
   }
 
   Future<void> pump(WidgetTester tester) async {

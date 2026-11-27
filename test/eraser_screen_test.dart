@@ -8,6 +8,7 @@ import 'package:bg_remover/screens/eraser_screen.dart';
 import 'package:bg_remover/services/app_state_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:share_plus/share_plus.dart';
@@ -50,20 +51,13 @@ void main() {
     ..writeAsBytesSync(img.encodePng(img.fill(img.Image(width: w, height: h),
         color: img.ColorRgb8(150, 150, 150))));
 
-  Future<void> settle(WidgetTester tester, {int turns = 40}) async {
-    for (var i = 0; i < turns; i++) {
-      await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 10)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-  }
-
   Future<void> pump(WidgetTester tester, File file) async {
     final router = GoRouter(initialLocation: RouteNames.home, routes: [
       GoRoute(
         path: RouteNames.home,
         builder: (c, _) => TextButton(
-            onPressed: () => c.push(RouteNames.eraser), child: const Text('home')),
+            onPressed: () => c.push(RouteNames.eraser),
+            child: const Text('home')),
       ),
       GoRoute(
         path: RouteNames.eraser,
@@ -82,12 +76,16 @@ void main() {
       routerConfig: router,
     ));
     await tester.tap(find.text('home'));
-    await settle(tester);
+    await settle(tester,
+        until: () =>
+            find.byKey(const ValueKey('eraser-canvas')).evaluate().isNotEmpty);
   }
 
   bool enabled(WidgetTester tester, String label) =>
-      tester.widget<ButtonStyleButton>(find.ancestor(
-              of: find.text(label), matching: find.bySubtype<ButtonStyleButton>()))
+      tester
+          .widget<ButtonStyleButton>(find.ancestor(
+              of: find.text(label),
+              matching: find.bySubtype<ButtonStyleButton>()))
           .onPressed !=
       null;
 
@@ -156,7 +154,7 @@ void main() {
         isNull);
     // Saving now writes the original grey photo, not the green result.
     await tester.tap(find.text('Save'));
-    await settle(tester);
+    await settle(tester, until: () => io.saved.isNotEmpty);
     final saved = img.decodeImage(File(io.saved.single).readAsBytesSync())!;
     expect(saved.getPixel(10, 10).g, closeTo(150, 6));
   });
@@ -166,7 +164,8 @@ void main() {
     inpaint.fail = true;
     await pump(tester, photo());
     await erase(tester);
-    expect(find.text("Couldn't erase that. Try a smaller area."), findsOneWidget);
+    expect(
+        find.text("Couldn't erase that. Try a smaller area."), findsOneWidget);
     expect(enabled(tester, 'Erase'), isTrue);
   });
 
@@ -175,7 +174,7 @@ void main() {
     await pump(tester, photo());
     await erase(tester);
     await tester.tap(find.text('Save'));
-    await settle(tester);
+    await settle(tester, until: () => AppStateService().saveCount == 1);
     expect(io.saved.single, endsWith('.jpg'));
     final saved = img.decodeImage(File(io.saved.single).readAsBytesSync())!;
     expect((saved.width, saved.height), (200, 150));

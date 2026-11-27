@@ -12,7 +12,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<PackageInfo> fakeInfo() async => PackageInfo(
-    appName: 'x', packageName: 'com.app.bg_remover', version: '2.0.0', buildNumber: '12');
+    appName: 'x',
+    packageName: 'com.app.bg_remover',
+    version: '2.0.0',
+    buildNumber: '12');
 
 Widget app(Widget home) => MaterialApp(
       theme: AppTheme.light,
@@ -51,7 +54,8 @@ void main() {
     await tester.pumpWidget(app(const SettingsScreen(packageInfo: fakeInfo)));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-        find.text("The store isn't available right now. Try again later."), 200);
+        find.text("The store isn't available right now. Try again later."),
+        200);
     expect(find.text("The store isn't available right now. Try again later."),
         findsOneWidget);
   });

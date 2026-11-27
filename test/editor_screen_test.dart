@@ -10,6 +10,7 @@ import 'package:bg_remover/services/app_state_service.dart';
 import 'package:bg_remover/services/project_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:share_plus/share_plus.dart';
@@ -59,14 +60,6 @@ void main() {
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  Future<void> settle(WidgetTester tester, {int turns = 30}) async {
-    for (var i = 0; i < turns; i++) {
-      await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 10)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-  }
-
   Future<void> pump(WidgetTester tester) async {
     final router = GoRouter(
       initialLocation: RouteNames.editorFor(project.id),
@@ -85,7 +78,12 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
     ));
-    await settle(tester);
+    await settle(tester,
+        until: () => find
+            .byWidgetPredicate(
+                (w) => w is CustomPaint && w.painter is CompositionPainter)
+            .evaluate()
+            .isNotEmpty);
   }
 
   EditState shown(WidgetTester tester) {
@@ -134,7 +132,7 @@ void main() {
       (tester) async {
     await pump(tester);
     await tester.tap(find.text('Save'));
-    await settle(tester);
+    await settle(tester, until: () => AppStateService().saveCount == 1);
     expect(io.saved, hasLength(1));
     expect(io.saved.single, endsWith('.png'));
     final out = decodeSaved();
@@ -150,7 +148,7 @@ void main() {
     await tester.tap(find.text('Sizes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Instagram'));
-    await settle(tester, turns: 60);
+    await settle(tester, until: () => io.saved.isNotEmpty);
     final out = decodeSaved();
     expect((out.width, out.height), (1080, 1080));
     expect(out.getPixel(3, 3).r, lessThan(10)); // black, not white
@@ -161,9 +159,12 @@ void main() {
     io.failSave = true;
     await pump(tester);
     await tester.tap(find.text('Save'));
-    await settle(tester);
+    await settle(tester,
+        until: () => shows(
+            "Couldn't save to Photos. Check the app's Photos permission."));
     expect(
-        find.text("Couldn't save to Photos. Check the app's Photos permission."),
+        find.text(
+            "Couldn't save to Photos. Check the app's Photos permission."),
         findsOneWidget);
     expect(AppStateService().saveCount, 0);
   });
@@ -190,7 +191,7 @@ void main() {
     await pump(tester);
     await chooseBackground(tester, 'bg-black');
     await tester.pumpWidget(const SizedBox()); // leave the editor
-    await settle(tester);
+    await settle(tester, until: () => store.byId(project.id)!.edit != null);
     final edit = store.byId(project.id)!.edit!;
     expect(EditState.fromJson(edit).background.color, 0xFF000000);
     await pump(tester);

@@ -80,8 +80,7 @@ void main() {
 
   test('Passport preset is white with the subject touching the bottom',
       () async {
-    final out =
-        await export(base, preset: preset('Passport'), asJpeg: true);
+    final out = await export(base, preset: preset('Passport'), asJpeg: true);
     expect((out.width, out.height), (413, 531));
     expect(out.getPixel(2, 2).g, greaterThan(245));
     // JPEG chroma noise at the red/white edge: assert red clearly dominates.
@@ -103,5 +102,4 @@ void main() {
     // just below-right of the square
     expect(out.getPixel(61, 36).r, lessThan(240));
   });
-
 }

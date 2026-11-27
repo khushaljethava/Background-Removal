@@ -12,7 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Widget page(String name) => Scaffold(body: Center(child: Text('page:$name')));
 
-Future<void> pumpApp(WidgetTester tester, {required bool onboardingDone}) async {
+Future<void> pumpApp(WidgetTester tester,
+    {required bool onboardingDone}) async {
   final router = buildRouter(onboardingDone: onboardingDone, testScreens: {
     RouteNames.home: (_) => page('home'),
     RouteNames.projects: (_) => page('projects'),
@@ -36,8 +37,7 @@ void main() {
   });
 
   Future<void> prefs({required bool onboardingDone}) async {
-    SharedPreferences.setMockInitialValues(
-        {'onboarding_done': onboardingDone});
+    SharedPreferences.setMockInitialValues({'onboarding_done': onboardingDone});
     final s = AppStateService();
     await s.reloadForTest();
   }
@@ -49,8 +49,8 @@ void main() {
     final bar = find.byType(NavigationBar);
     expect(bar, findsOneWidget);
     for (final label in ['Home', 'Projects', 'Settings']) {
-      expect(find.descendant(of: bar, matching: find.text(label)),
-          findsOneWidget);
+      expect(
+          find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
     }
     expect(find.text('Tips'), findsNothing);
     expect(find.text('page:home'), findsOneWidget);

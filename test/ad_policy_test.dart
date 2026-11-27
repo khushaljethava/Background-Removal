@@ -13,5 +13,6 @@ void main() {
     expect(show(6), isTrue);
   });
   test('never for Pro', () => expect(show(3, pro: true), isFalse));
-  test('never in the first session', () => expect(show(3, first: true), isFalse));
+  test('never in the first session',
+      () => expect(show(3, first: true), isFalse));
 }

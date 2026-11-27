@@ -4,20 +4,13 @@ import 'package:bg_remover/l10n/gen/app_localizations.dart';
 import 'package:bg_remover/screens/touch_up_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers.dart';
 import 'package:image/image.dart' as img;
 
 void main() {
   final opaque = Uint8List.fromList(img.encodePng(img.fill(
       img.Image(width: 100, height: 100, numChannels: 4),
       color: img.ColorRgba8(0, 0, 255, 255))));
-
-  Future<void> settle(WidgetTester tester, {int turns = 30}) async {
-    for (var i = 0; i < turns; i++) {
-      await tester.runAsync(
-          () => Future.delayed(const Duration(milliseconds: 10)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-  }
 
   /// Opens the touch-up screen and returns a getter for what it popped.
   Future<Object? Function()> open(WidgetTester tester) async {
@@ -54,7 +47,8 @@ void main() {
     final result = await open(tester);
     expect(find.text('Erase'), findsOneWidget);
     expect(find.text('Restore'), findsOneWidget);
-    final canvas = tester.getCenter(find.byKey(const ValueKey('touch-up-canvas')));
+    final canvas =
+        tester.getCenter(find.byKey(const ValueKey('touch-up-canvas')));
     await tester.dragFrom(canvas - const Offset(40, 0), const Offset(80, 0));
     await settle(tester);
     await tester.tap(find.text('Done'));
