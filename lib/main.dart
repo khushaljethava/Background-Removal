@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'core/app_info.dart';
+import 'l10n/gen/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'core/routing/app_router.dart';
 import 'services/admob_service.dart';
@@ -50,7 +53,7 @@ void main() async {
   runApp(const BackgroundRemoverApp());
 }
 
-/// Premium dark-themed background remover app.
+/// App root: theme mode, localization, router.
 class BackgroundRemoverApp extends StatefulWidget {
   const BackgroundRemoverApp({super.key});
 
@@ -76,7 +79,14 @@ class _BackgroundRemoverAppState extends State<BackgroundRemoverApp> {
                 ? ThemeMode.dark
                 : ThemeMode.system;
         return MaterialApp.router(
-          title: 'Background Remover',
+          title: kAppName,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
