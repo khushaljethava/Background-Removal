@@ -75,4 +75,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openProject => 'Open project';
+
+  @override
+  String get removingBackground => 'Removing background…';
+
+  @override
+  String get happeningOnPhone => 'Happening on your phone';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get noSubjectTitle => 'We couldn\'t find a clear subject';
+
+  @override
+  String get noSubjectBody =>
+      'Try a photo where the person or object stands out from the background.';
+
+  @override
+  String get tryAnotherPhoto => 'Try another photo';
+
+  @override
+  String get errorTitle => 'That didn\'t work';
+
+  @override
+  String get errorBody =>
+      'We couldn\'t finish this photo. A smaller version usually works on phones with less memory.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get trySmaller => 'Try a smaller version';
+
+  @override
+  String get autoSaveFailed =>
+      'Couldn\'t save to Photos automatically. You can still save it from the editor.';
 }

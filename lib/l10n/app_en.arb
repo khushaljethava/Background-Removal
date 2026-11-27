@@ -21,5 +21,16 @@
   "tip1": "Pick photos where the subject stands out from the background.",
   "tip2": "People, pets and products work best.",
   "tip3": "Use Touch up in the editor to fix small spots by hand.",
-  "openProject": "Open project"
+  "openProject": "Open project",
+  "removingBackground": "Removing background…",
+  "happeningOnPhone": "Happening on your phone",
+  "cancel": "Cancel",
+  "noSubjectTitle": "We couldn't find a clear subject",
+  "noSubjectBody": "Try a photo where the person or object stands out from the background.",
+  "tryAnotherPhoto": "Try another photo",
+  "errorTitle": "That didn't work",
+  "errorBody": "We couldn't finish this photo. A smaller version usually works on phones with less memory.",
+  "tryAgain": "Try again",
+  "trySmaller": "Try a smaller version",
+  "autoSaveFailed": "Couldn't save to Photos automatically. You can still save it from the editor."
 }

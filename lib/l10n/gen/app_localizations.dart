@@ -225,6 +225,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open project'**
   String get openProject;
+
+  /// No description provided for @removingBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing background…'**
+  String get removingBackground;
+
+  /// No description provided for @happeningOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Happening on your phone'**
+  String get happeningOnPhone;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @noSubjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find a clear subject'**
+  String get noSubjectTitle;
+
+  /// No description provided for @noSubjectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a photo where the person or object stands out from the background.'**
+  String get noSubjectBody;
+
+  /// No description provided for @tryAnotherPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another photo'**
+  String get tryAnotherPhoto;
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work'**
+  String get errorTitle;
+
+  /// No description provided for @errorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t finish this photo. A smaller version usually works on phones with less memory.'**
+  String get errorBody;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @trySmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a smaller version'**
+  String get trySmaller;
+
+  /// No description provided for @autoSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save to Photos automatically. You can still save it from the editor.'**
+  String get autoSaveFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import '../core/routing/app_router.dart' show ProcessingArgs, ResultScreenArgs;
+import '../core/routing/app_router.dart' show ResultScreenArgs;
 import '../core/routing/route_names.dart';
 import '../screens/batch_processing_screen.dart';
 import '../screens/history_screen.dart';
@@ -78,13 +78,8 @@ GoRouter buildRouter({
       ),
       GoRoute(
         path: RouteNames.processing,
-        builder: (c, s) => screen(RouteNames.processing, s, (s) {
-          final extra = s.extra;
-          final args =
-              extra is ProcessingArgs ? extra : ProcessingArgs(extra as File);
-          return ProcessingScreen(
-              imageFile: args.imageFile, maxDimension: args.maxDimension);
-        }),
+        builder: (c, s) => screen(RouteNames.processing, s,
+            (s) => ProcessingScreen(imageFile: s.extra as File)),
       ),
       GoRoute(
         path: '${RouteNames.editor}/:projectId',
