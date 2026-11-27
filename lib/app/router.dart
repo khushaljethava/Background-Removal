@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../core/routing/route_names.dart';
 import '../screens/batch_screen.dart';
 import '../screens/editor_screen.dart';
+import '../screens/eraser_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/onboarding_screen.dart';
@@ -83,6 +84,11 @@ GoRouter buildRouter({
         path: '${RouteNames.editor}/:projectId',
         builder: (c, s) => screen(RouteNames.editor, s,
             (s) => EditorScreen(projectId: s.pathParameters['projectId']!)),
+      ),
+      GoRoute(
+        path: RouteNames.eraser,
+        builder: (c, s) => screen(RouteNames.eraser, s,
+            (s) => EraserScreen(imageFile: s.extra as File)),
       ),
       GoRoute(
         path: RouteNames.batch,

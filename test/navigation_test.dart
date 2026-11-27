@@ -7,6 +7,7 @@ import 'package:bg_remover/services/app_state_service.dart';
 import 'package:bg_remover/services/incoming_share.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget page(String name) => Scaffold(body: Center(child: Text('page:$name')));
@@ -18,6 +19,7 @@ Future<void> pumpApp(WidgetTester tester, {required bool onboardingDone}) async 
     RouteNames.settings: (_) => page('settings'),
     RouteNames.processing: (s) => page('process ${(s.extra as File).path}'),
     RouteNames.batch: (s) => page('batch ${(s.extra as List).length}'),
+    RouteNames.eraser: (s) => page('eraser'),
   });
   await tester.pumpWidget(MaterialApp.router(
     theme: AppTheme.light,
@@ -94,5 +96,15 @@ void main() {
     IncomingShare.instance.pending.value = [File('/a.jpg'), File('/b.jpg')];
     await pumpApp(tester, onboardingDone: true);
     expect(find.text('page:batch 2'), findsOneWidget);
+  });
+
+  testWidgets('eraser route is full-screen (no bottom bar)', (tester) async {
+    await prefs(onboardingDone: true);
+    await pumpApp(tester, onboardingDone: true);
+    final ctx = tester.element(find.text('page:home'));
+    GoRouter.of(ctx).push(RouteNames.eraser, extra: File('/a.jpg'));
+    await tester.pumpAndSettle();
+    expect(find.text('page:eraser'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
   });
 }

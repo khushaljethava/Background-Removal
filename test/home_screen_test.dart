@@ -51,6 +51,9 @@ void main() {
           path: RouteNames.batch,
           builder: (_, s) => Text('batch ${(s.extra as List).length}')),
       GoRoute(
+          path: RouteNames.eraser,
+          builder: (_, s) => Text('eraser ${(s.extra as File).path}')),
+      GoRoute(
           path: '${RouteNames.editor}/:id',
           builder: (_, s) => Text('editor ${s.pathParameters['id']}')),
     ]);
@@ -123,5 +126,13 @@ void main() {
         find.textContaining(
             RegExp('ONNX|model|inference|neural', caseSensitive: false)),
         findsNothing);
+  });
+
+  testWidgets('Erase objects opens the eraser with the picked photo',
+      (tester) async {
+    await pump(tester, picked: [File('/x/messy.jpg')]);
+    await tester.tap(find.text('Erase objects'));
+    await tester.pumpAndSettle();
+    expect(find.text('eraser /x/messy.jpg'), findsOneWidget);
   });
 }

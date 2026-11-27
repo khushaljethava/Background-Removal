@@ -33,6 +33,7 @@ never uploaded to a server, so it even works in airplane mode.
 • Shadow and outline for stickers and product shots
 • Touch up: erase or restore by hand, soften edges
 • Ready-made sizes: passport photo, marketplace square, Instagram, sticker
+• Erase objects: remove people or things from any photo
 
 **Private by design**
 • Background removal happens on your phone

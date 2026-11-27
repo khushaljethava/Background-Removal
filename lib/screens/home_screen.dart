@@ -68,6 +68,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _pickSeveral() async => _open(await widget.picker.pickPhotos());
 
+  Future<void> _openEraser() async {
+    final f = await widget.picker.pickPhoto(ImageSource.gallery);
+    if (f != null && mounted) context.push(RouteNames.eraser, extra: f);
+  }
+
   void _showTips() {
     final l = AppLocalizations.of(context);
     showModalBottomSheet<void>(
@@ -176,6 +181,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                     ),
                   ]),
+                  const SizedBox(height: 12),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: Icon(Icons.auto_fix_high, color: scheme.primary),
+                      title: Text(l.eraserTitle),
+                      subtitle: Text(l.eraserCardSubtitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: _openEraser,
+                    ),
+                  ),
                   ValueListenableBuilder<List<Project>>(
                     valueListenable: _store.projects,
                     builder: (context, projects, _) => projects.isEmpty
