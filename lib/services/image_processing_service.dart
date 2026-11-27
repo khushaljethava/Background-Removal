@@ -1,9 +1,17 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show Rect;
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import '../core/constants/app_constants.dart';
 import 'onnx_inference_service.dart';
+
+/// Thrown when the model finds (almost) no foreground in the photo.
+class NoSubjectException implements Exception {
+  @override
+  String toString() => 'NoSubjectException';
+}
 
 /// Pipeline steps reported by [ImageProcessingService.removeBackground].
 enum PipelineStep { loadModel, preprocess, inference, postprocess }
@@ -18,7 +26,7 @@ class ImageProcessingService {
   /// Returns a transparent PNG. [onStep] fires before each stage (for UI).
   static Future<Uint8List> removeBackground(
     File file, {
-    int? maxDimension,
+    int maxDimension = AppConstants.maxOutputDimension,
     void Function(PipelineStep step)? onStep,
   }) async {
     final onnx = OnnxInferenceService();
@@ -30,7 +38,10 @@ class ImageProcessingService {
     final input = await preprocessImage(original);
 
     onStep?.call(PipelineStep.inference);
-    final mask = await onnx.runInference(input);
+    final mask = normalizeMask(await onnx.runInference(input));
+    if (foregroundFraction(mask) < minForegroundFraction) {
+      throw NoSubjectException();
+    }
 
     onStep?.call(PipelineStep.postprocess);
     return postprocessMask(
@@ -40,7 +51,59 @@ class ImageProcessingService {
     );
   }
 
-  /// Decodes [file]; [maxDimension] caps the longest side.
+  /// Below this share of foreground pixels the photo has no clear subject.
+  static const double minForegroundFraction = 0.005;
+
+  /// Model output → alpha in [0,1]. Values already in range are kept as-is
+  /// (no min-max stretching, which turned noise into blotches); logits get a
+  /// sigmoid first.
+  static Float32List normalizeMask(Float32List raw) {
+    var inRange = true;
+    for (final v in raw) {
+      if (v < 0 || v > 1) {
+        inRange = false;
+        break;
+      }
+    }
+    final out = Float32List(raw.length);
+    for (var i = 0; i < raw.length; i++) {
+      final v = inRange ? raw[i] : 1 / (1 + math.exp(-raw[i]));
+      out[i] = v.clamp(0.0, 1.0);
+    }
+    return out;
+  }
+
+  /// Share of mask values at or above [threshold].
+  static double foregroundFraction(Float32List mask, {double threshold = 0.5}) {
+    if (mask.isEmpty) return 0;
+    var count = 0;
+    for (final v in mask) {
+      if (v >= threshold) count++;
+    }
+    return count / mask.length;
+  }
+
+  /// Pixel bounds of the visible (alpha > 8) part of a PNG.
+  static Future<Rect> subjectBounds(Uint8List png) =>
+      compute(_subjectBoundsIsolate, png);
+
+  static Rect _subjectBoundsIsolate(Uint8List png) {
+    final im = img.decodePng(png);
+    if (im == null) throw Exception('Failed to decode result');
+    var minX = im.width, minY = im.height, maxX = -1, maxY = -1;
+    for (final p in im) {
+      if (p.a > 8) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+    }
+    if (maxX < 0) return Rect.zero;
+    return Rect.fromLTRB(minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
+  }
+
+  /// Decodes [file] upright (EXIF baked); [maxDimension] caps the longest side.
   static Future<img.Image> loadImage(File file, {int? maxDimension}) async {
     final bytes = await file.readAsBytes();
     return compute(
@@ -48,8 +111,9 @@ class ImageProcessingService {
   }
 
   static img.Image _decodeAndOptionallyResize(_DecodeParams params) {
-    final decoded = img.decodeImage(params.bytes);
-    if (decoded == null) throw Exception('Failed to decode image');
+    final raw = img.decodeImage(params.bytes);
+    if (raw == null) throw Exception('Failed to decode image');
+    final decoded = img.bakeOrientation(raw);
     final m = params.maxDimension;
     if (m == null) return decoded;
     final w = decoded.width;
@@ -113,17 +177,7 @@ class ImageProcessingService {
     final origW = original.width;
     final origH = original.height;
 
-    double minVal = double.infinity;
-    double maxVal = double.negativeInfinity;
-    for (final v in mask) {
-      if (v < minVal) minVal = v;
-      if (v > maxVal) maxVal = v;
-    }
-    final range = maxVal - minVal;
-    final m = Float32List(mask.length);
-    for (int i = 0; i < mask.length; i++) {
-      m[i] = range > 0 ? (mask[i] - minVal) / range : 0.0;
-    }
+    final m = normalizeMask(mask);
 
     if (params.edgeFeatherRadius > 0) {
       _featherMask(m, size, params.edgeFeatherRadius);

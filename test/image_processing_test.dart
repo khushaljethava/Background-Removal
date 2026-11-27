@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'package:bg_remover/services/image_processing_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +13,7 @@ void main() {
     final mask = Float32List(n * n);
     for (int y = 0; y < n; y++) {
       for (int x = n ~/ 2; x < n; x++) {
-        mask[y * n + x] = 5.0; // raw logit-ish values; min-max normalized
+        mask[y * n + x] = 1.0; // model output is a probability in [0,1]
       }
     }
 
@@ -72,5 +73,58 @@ void main() {
     final out = img.decodePng(await ImageProcessingService.cropToSubject(
         Uint8List.fromList(img.encodePng(im))))!;
     expect([out.width, out.height], [3, 3]);
+  });
+
+  group('engine v2', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('engine_test'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    test('normalizeMask keeps [0,1] values, no stretching', () {
+      final m = ImageProcessingService.normalizeMask(
+          Float32List.fromList([0.0, 0.1, 0.2]));
+      expect(m, [0.0, closeTo(0.1, 1e-6), closeTo(0.2, 1e-6)]);
+    });
+
+    test('normalizeMask applies sigmoid to logits', () {
+      final m = ImageProcessingService.normalizeMask(
+          Float32List.fromList([-10, 0, 10]));
+      expect(m[0], lessThan(0.001));
+      expect(m[1], closeTo(0.5, 1e-6));
+      expect(m[2], greaterThan(0.999));
+    });
+
+    test('foregroundFraction of a faint mask is ~0', () {
+      final m = Float32List(n * n)..fillRange(0, n * n, 0.1);
+      expect(ImageProcessingService.foregroundFraction(m), 0);
+    });
+
+    test('loadImage caps longest side at 4096 and keeps aspect', () async {
+      final f = File('${dir.path}/wide.png')
+        ..writeAsBytesSync(img.encodePng(img.Image(width: 6000, height: 1000)));
+      final im = await ImageProcessingService.loadImage(f, maxDimension: 4096);
+      expect((im.width, im.height), (4096, 683));
+    });
+
+    test('loadImage bakes EXIF orientation even without resizing', () async {
+      final src = img.Image(width: 40, height: 20);
+      src.exif.imageIfd.orientation = 6;
+      final f = File('${dir.path}/rot.jpg')
+        ..writeAsBytesSync(img.encodeJpg(src));
+      final im = await ImageProcessingService.loadImage(f, maxDimension: 4096);
+      expect((im.width, im.height), (20, 40));
+    });
+
+    test('subjectBounds finds the opaque region', () async {
+      final im = img.Image(width: 10, height: 10, numChannels: 4);
+      for (var y = 2; y < 5; y++) {
+        for (var x = 3; x < 7; x++) {
+          im.setPixelRgba(x, y, 1, 2, 3, 255);
+        }
+      }
+      final r = await ImageProcessingService.subjectBounds(
+          Uint8List.fromList(img.encodePng(im)));
+      expect((r.left, r.top, r.right, r.bottom), (3.0, 2.0, 7.0, 5.0));
+    });
   });
 }

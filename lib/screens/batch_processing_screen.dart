@@ -51,7 +51,6 @@ class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
       return;
     }
 
-    final maxDimension = AppStateService().resolutionMaxDimension;
     int saveFailures = 0;
 
     for (int i = 0; i < widget.imageFiles.length; i++) {
@@ -64,8 +63,7 @@ class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
       try {
         final file = widget.imageFiles[i];
         final resultPngBytes = await ImageProcessingService.removeBackground(
-            file,
-            maxDimension: maxDimension);
+            file);
         if (_isCancelled || !mounted) return;
 
         ResultCache().put(ResultCache.keyFor(file), resultPngBytes);

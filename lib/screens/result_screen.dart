@@ -18,6 +18,7 @@ import '../core/theme/app_spacing.dart';
 import '../services/admob_service.dart';
 import '../services/app_state_service.dart';
 import '../services/image_processing_service.dart';
+import '../services/photo_picker.dart';
 import '../widgets/background_picker.dart';
 import '../widgets/checkerboard_painter.dart';
 import '../widgets/image_compare_slider.dart';
@@ -294,14 +295,9 @@ class _ResultScreenState extends State<ResultScreen>
 
   /// "New image": straight to the gallery, then process — no Home detour.
   Future<void> _processNext() async {
-    final x = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: AppConstants.maxImageDimension.toDouble(),
-      maxHeight: AppConstants.maxImageDimension.toDouble(),
-      imageQuality: AppConstants.imageQuality,
-    );
+    final x = await const PhotoPicker().pickPhoto(ImageSource.gallery);
     if (x != null && mounted) {
-      context.pushReplacement(RouteNames.processing, extra: File(x.path));
+      context.pushReplacement(RouteNames.processing, extra: x);
     }
   }
 
@@ -315,7 +311,7 @@ class _ResultScreenState extends State<ResultScreen>
     context.pushReplacement(
       RouteNames.processing,
       extra: ProcessingArgs(widget.originalFile,
-          maxDimension: AppConstants.maxImageDimension),
+          maxDimension: AppConstants.maxOutputDimension),
     );
   }
 

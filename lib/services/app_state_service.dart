@@ -15,7 +15,6 @@ class AppStateService {
   static const String _keyThemeMode = 'theme_mode';
   static const String _keyFavoriteIds = 'favorite_ids';
   static const String _keySkipNextInterstitial = 'skip_next_interstitial';
-  static const String _keyResolutionPreset = 'resolution_preset';
   static const String _keyTipsSeen = 'tips_seen';
 
   SharedPreferences? _prefs;
@@ -132,31 +131,6 @@ class AppStateService {
   Future<void> setSkipNextInterstitial(bool value) async {
     await init();
     await _prefs!.setBool(_keySkipNextInterstitial, value);
-  }
-
-  // --- Resolution preset (fast 512, balanced 1024, quality 2048) ---
-
-  static const String resolutionFast = 'fast';
-  static const String resolutionBalanced = 'balanced';
-  static const String resolutionQuality = 'quality';
-
-  String get resolutionPreset =>
-      _prefs?.getString(_keyResolutionPreset) ?? resolutionBalanced;
-
-  Future<void> setResolutionPreset(String value) async {
-    await init();
-    await _prefs!.setString(_keyResolutionPreset, value);
-  }
-
-  int get resolutionMaxDimension {
-    switch (resolutionPreset) {
-      case resolutionFast:
-        return 512;
-      case resolutionQuality:
-        return 2048;
-      default:
-        return 1024;
-    }
   }
 
   // --- JPEG export quality (Settings slider) ---

@@ -1,8 +1,8 @@
 /// App-wide constants that don't belong to theme/styling.
 abstract final class AppConstants {
   // --- Image processing ---
-  static const int maxImageDimension = 4096;
-  static const int imageQuality = 100;
+  /// Longest side of the output; the photo's own size below this.
+  static const int maxOutputDimension = 4096;
   static const int maxRecentImages = 10;
   static const int maxHistoryEntries = 50;
 

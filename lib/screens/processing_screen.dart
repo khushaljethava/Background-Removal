@@ -101,10 +101,8 @@ class _ProcessingScreenState extends State<ProcessingScreen>
     super.dispose();
   }
 
-  Future<void> _runPipeline({bool isRetry = false}) async {
-    final maxDimension = isRetry
-        ? 512
-        : widget.maxDimension ?? AppStateService().resolutionMaxDimension;
+  Future<void> _runPipeline() async {
+    final maxDimension = widget.maxDimension ?? AppConstants.maxOutputDimension;
     try {
       final resultPngBytes = await ImageProcessingService.removeBackground(
         widget.imageFile,
@@ -183,17 +181,6 @@ class _ProcessingScreenState extends State<ProcessingScreen>
       }
     } catch (e) {
       if (mounted && !_isCancelled) {
-        // Explicit HD request: show the error instead of a silent 512px result.
-        if (!isRetry && widget.maxDimension == null && maxDimension > 512) {
-          setState(() {
-            _isError = false;
-            _errorMessage = '';
-            _progress = 0.0;
-            _currentStep = 0;
-          });
-          _runPipeline(isRetry: true);
-          return;
-        }
         setState(() {
           _isError = true;
           _errorMessage = _friendlyError(e);

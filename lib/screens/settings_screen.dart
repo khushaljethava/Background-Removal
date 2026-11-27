@@ -42,14 +42,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           isDownloaded ? 'ormbg-ONNX (Bundled)' : 'ormbg-ONNX (Missing Asset)';
       _autoSaveToGallery = appState.autoSaveToGallery;
       _themeMode = appState.themeMode;
-      _resolutionPreset = appState.resolutionPreset;
       _exportFormat = appState.exportFormat;
       _quality = appState.jpegQuality.toDouble();
     });
   }
 
   String _themeMode = 'system';
-  String _resolutionPreset = AppStateService.resolutionBalanced;
 
   @override
   Widget build(BuildContext context) {
@@ -232,65 +230,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: AppSpacing.xxl),
 
-            // Processing quality
-            const SectionHeader(
-                title: 'Processing Quality', icon: Icons.tune),
-            SettingsCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Resolution preset',
-                    style: theme.textTheme.labelMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      _ResolutionChip(
-                        label: 'Fast (512)',
-                        isSelected:
-                            _resolutionPreset == AppStateService.resolutionFast,
-                        onTap: () async {
-                          setState(() =>
-                              _resolutionPreset =
-                                  AppStateService.resolutionFast);
-                          await AppStateService()
-                              .setResolutionPreset(AppStateService.resolutionFast);
-                        },
-                      ),
-                      _ResolutionChip(
-                        label: 'Balanced (1024)',
-                        isSelected: _resolutionPreset ==
-                            AppStateService.resolutionBalanced,
-                        onTap: () async {
-                          setState(() =>
-                              _resolutionPreset =
-                                  AppStateService.resolutionBalanced);
-                          await AppStateService().setResolutionPreset(
-                              AppStateService.resolutionBalanced);
-                        },
-                      ),
-                      _ResolutionChip(
-                        label: 'Quality (2048)',
-                        isSelected: _resolutionPreset ==
-                            AppStateService.resolutionQuality,
-                        onTap: () async {
-                          setState(() =>
-                              _resolutionPreset =
-                                  AppStateService.resolutionQuality);
-                          await AppStateService().setResolutionPreset(
-                              AppStateService.resolutionQuality);
-                        },
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-
             // Pro: remove ads
             const SectionHeader(title: 'Go Pro', icon: Icons.workspace_premium),
             SettingsCard(child: _ProTile()),
@@ -374,30 +313,6 @@ class _ThemeChip extends StatelessWidget {
   }
 }
 
-class _ResolutionChip extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _ResolutionChip({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return FilterChip(
-      label: Text(label),
-      selected: isSelected,
-      onSelected: (_) => onTap(),
-      selectedColor: AppColors.primaryContainer.withOpacity(0.15),
-      checkmarkColor: AppColors.primaryContainer,
-    );
-  }
-}
-
-/// Export format selector.
 class _FormatSelector extends StatelessWidget {
   final String value;
   final Function(String) onChanged;

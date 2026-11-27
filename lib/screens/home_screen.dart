@@ -14,6 +14,7 @@ import '../core/theme/app_decorations.dart';
 import '../core/theme/app_spacing.dart';
 import '../services/admob_service.dart';
 import '../services/onnx_inference_service.dart';
+import '../services/photo_picker.dart';
 import '../services/result_cache.dart';
 import '../widgets/animated_upload_zone.dart';
 import '../widgets/native_ad_widget.dart';
@@ -126,27 +127,17 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _pickFromGallery() async {
-    final XFile? image = await _picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: AppConstants.maxImageDimension.toDouble(),
-      maxHeight: AppConstants.maxImageDimension.toDouble(),
-      imageQuality: AppConstants.imageQuality,
-    );
+    final image = await const PhotoPicker().pickPhoto(ImageSource.gallery);
 
     if (image != null && mounted) {
-      _navigateToProcessing(File(image.path));
+      _navigateToProcessing(image);
     }
   }
 
   Future<void> _pickMultipleFromGallery() async {
-    final List<XFile> images = await _picker.pickMultiImage(
-      maxWidth: AppConstants.maxImageDimension.toDouble(),
-      maxHeight: AppConstants.maxImageDimension.toDouble(),
-      imageQuality: AppConstants.imageQuality,
-    );
+    final files = await const PhotoPicker().pickPhotos();
 
-    if (images.isNotEmpty && mounted) {
-      final files = images.map((x) => File(x.path)).toList();
+    if (files.isNotEmpty && mounted) {
       setState(() {
         for (final f in files) {
           _recentImages.insert(0, f);
@@ -182,21 +173,8 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _pickFromCamera() async {
-    final XFile? image = await _picker.pickImage(
-      source: ImageSource.camera,
-      maxWidth: AppConstants.maxImageDimension.toDouble(),
-      maxHeight: AppConstants.maxImageDimension.toDouble(),
-      imageQuality: AppConstants.imageQuality,
-    );
-
-    if (image == null || !mounted) return;
-
-    final File? copied = await _copyToAppStorage(image);
-    if (copied != null && mounted) {
-      _navigateToProcessing(copied);
-    } else if (mounted) {
-      _navigateToProcessing(File(image.path));
-    }
+    final image = await const PhotoPicker().pickPhoto(ImageSource.camera);
+    if (image != null && mounted) _navigateToProcessing(image);
   }
 
   void _showTips() {
