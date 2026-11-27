@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core/routing/app_router.dart' show ResultScreenArgs;
 import '../core/routing/route_names.dart';
-import '../screens/batch_processing_screen.dart';
+import '../screens/batch_screen.dart';
 import '../screens/editor_screen.dart';
 import '../screens/history_screen.dart';
 import '../screens/home_screen.dart';
@@ -100,7 +100,7 @@ GoRouter buildRouter({
       GoRoute(
         path: RouteNames.batch,
         builder: (c, s) => screen(RouteNames.batch, s,
-            (s) => BatchProcessingScreen(imageFiles: s.extra as List<File>)),
+            (s) => BatchScreen(files: s.extra as List<File>)),
       ),
     ],
   );

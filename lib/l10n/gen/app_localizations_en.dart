@@ -272,4 +272,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get touchUpHint => 'One finger paints · two fingers zoom and move';
+
+  @override
+  String batchTitle(int count) {
+    return '$count photos';
+  }
+
+  @override
+  String batchProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get stopped => 'Stopped';
+
+  @override
+  String get saveAll => 'Save all';
+
+  @override
+  String get shareAll => 'Share all';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get noClearSubject => 'No clear subject';
+
+  @override
+  String get didntWork => 'Didn\'t work';
+
+  @override
+  String get tapToEdit => 'Tap a photo to edit it';
 }

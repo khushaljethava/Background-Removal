@@ -597,6 +597,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One finger paints · two fingers zoom and move'**
   String get touchUpHint;
+
+  /// No description provided for @batchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos'**
+  String batchTitle(int count);
+
+  /// No description provided for @batchProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String batchProgress(int done, int total);
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get stopped;
+
+  /// No description provided for @saveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Save all'**
+  String get saveAll;
+
+  /// No description provided for @shareAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Share all'**
+  String get shareAll;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @noClearSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'No clear subject'**
+  String get noClearSubject;
+
+  /// No description provided for @didntWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t work'**
+  String get didntWork;
+
+  /// No description provided for @tapToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a photo to edit it'**
+  String get tapToEdit;
 }
 
 class _AppLocalizationsDelegate

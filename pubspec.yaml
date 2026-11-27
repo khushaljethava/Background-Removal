@@ -52,6 +52,7 @@ dependencies:
   super_clipboard: ^0.9.1
   in_app_purchase: ^3.3.1
   receive_sharing_intent: ">=1.8.1 <1.9.0"
+  wakelock_plus: ^1.5.2
 
 dev_dependencies:
   flutter_test:

@@ -104,5 +104,32 @@
   "brushSize": "Brush size",
   "softenEdges": "Soften edges",
   "apply": "Apply",
-  "touchUpHint": "One finger paints · two fingers zoom and move"
+  "touchUpHint": "One finger paints · two fingers zoom and move",
+  "batchTitle": "{count} photos",
+  "@batchTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchProgress": "{done} of {total} done",
+  "@batchProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stop": "Stop",
+  "stopped": "Stopped",
+  "saveAll": "Save all",
+  "shareAll": "Share all",
+  "saved": "Saved",
+  "noClearSubject": "No clear subject",
+  "didntWork": "Didn't work",
+  "tapToEdit": "Tap a photo to edit it"
 }
