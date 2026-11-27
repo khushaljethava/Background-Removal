@@ -11,7 +11,6 @@ import '../core/theme/app_spacing.dart';
 import '../core/responsive/responsive_layout.dart';
 import '../services/app_state_service.dart';
 import '../services/history_service.dart';
-import '../widgets/native_ad_widget.dart';
 
 /// Screen showing all previously processed images in a responsive grid.
 class HistoryScreen extends StatefulWidget {
@@ -271,12 +270,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ),
             ],
           ),
-        ),
-
-        // Native ad
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: NativeAdWidget(),
         ),
 
         // Grid

@@ -1,17 +1,11 @@
-import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'ad_policy.dart';
 import 'app_state_service.dart';
 
-/// AdMob service for managing banner, interstitial, rewarded,
-/// native, and rewarded interstitial ads.
-///
-/// Ad strategy:
-/// - Banner: Home screen + Result screen (always)
-/// - Native: Settings, History, Result screens (in-feed)
-/// - Interstitial: Every 3rd image processed
-/// - Rewarded: User-initiated to unlock HD export
+/// AdMob for the free version: a banner on Home and an interstitial after
+/// every 3rd completed save (see ad_policy.dart). Nothing else.
 class AdMobService {
   static final AdMobService _instance = AdMobService._internal();
   factory AdMobService() => _instance;
@@ -21,9 +15,7 @@ class AdMobService {
 
   bool _isInitialized = false;
   InterstitialAd? _interstitialAd;
-  RewardedAd? _rewardedAd;
   int _interstitialLoadAttempts = 0;
-  int _rewardedLoadAttempts = 0;
   static const int _maxFailedLoadAttempts = 3;
 
   // --- Ad Unit IDs ---
@@ -48,26 +40,6 @@ class AdMobService {
     return 'ca-app-pub-1875938045281064/4558573865';
   }
 
-  String get rewardedAdUnitId {
-    if (kIsWeb) return '';
-    if (kDebugMode) {
-      return _isAndroid
-          ? 'ca-app-pub-3940256099942544/5224354917'
-          : 'ca-app-pub-3940256099942544/1712485313';
-    }
-    return 'ca-app-pub-1875938045281064/5526498611';
-  }
-
-  String get nativeAdUnitId {
-    if (kIsWeb) return '';
-    if (kDebugMode) {
-      return _isAndroid
-          ? 'ca-app-pub-3940256099942544/2247696110'
-          : 'ca-app-pub-3940256099942544/3986624511';
-    }
-    return 'ca-app-pub-1875938045281064/9190411457';
-  }
-
   // --- Initialize ---
 
   Future<void> initialize() async {
@@ -78,7 +50,6 @@ class AdMobService {
     _isInitialized = true;
 
     loadInterstitialAd();
-    loadRewardedAd();
   }
 
   // --- Banner ---
@@ -135,17 +106,19 @@ class AdMobService {
     );
   }
 
-  /// Shows interstitial only if the process count warrants it (every 3rd use).
-  /// If user earned "skip next" via rewarded ad, this show is skipped and flag is cleared.
-  Future<bool> showInterstitialIfDue() async {
-    if (kIsWeb || AppStateService().isPro) return false;
+  /// Call after a save/share/copy succeeded: counts it and may show an
+  /// interstitial. Never call before the user has their result.
+  Future<void> afterSuccessfulSave() async {
     final appState = AppStateService();
-    if (appState.skipNextInterstitial) {
-      await appState.setSkipNextInterstitial(false);
-      return false;
+    await appState.incrementSaveCount();
+    if (kIsWeb ||
+        !shouldShowInterstitial(
+            saveCount: appState.saveCount,
+            isFirstSession: appState.isFirstSession,
+            isPro: appState.isPro)) {
+      return;
     }
-    if (!appState.shouldShowInterstitial) return false;
-    return await _showInterstitial();
+    await _showInterstitial();
   }
 
   Future<bool> _showInterstitial() async {
@@ -158,72 +131,11 @@ class AdMobService {
     return false;
   }
 
-  // --- Rewarded Ad (user-initiated for HD export) ---
-
-  void loadRewardedAd() {
-    if (kIsWeb) return;
-    RewardedAd.load(
-      adUnitId: rewardedAdUnitId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) {
-          _rewardedAd = ad;
-          _rewardedLoadAttempts = 0;
-          ad.fullScreenContentCallback = FullScreenContentCallback(
-            onAdDismissedFullScreenContent: (ad) {
-              ad.dispose();
-              loadRewardedAd();
-            },
-            onAdFailedToShowFullScreenContent: (ad, error) {
-              ad.dispose();
-              loadRewardedAd();
-            },
-          );
-        },
-        onAdFailedToLoad: (error) {
-          _rewardedAd = null;
-          _rewardedLoadAttempts++;
-          if (_rewardedLoadAttempts < _maxFailedLoadAttempts) {
-            loadRewardedAd();
-          }
-        },
-      ),
-    );
-  }
-
-  bool get isRewardedReady => !kIsWeb && _rewardedAd != null;
-
-  /// Shows a rewarded ad. Resolves after the ad closes: true if the user
-  /// earned the reward. (show() itself returns before the reward fires.)
-  Future<bool> showRewardedAd() async {
-    final ad = _rewardedAd;
-    if (kIsWeb || ad == null) return false;
-    _rewardedAd = null;
-    final closed = Completer<bool>();
-    var rewarded = false;
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        loadRewardedAd();
-        closed.complete(rewarded);
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        ad.dispose();
-        loadRewardedAd();
-        closed.complete(false);
-      },
-    );
-    await ad.show(onUserEarnedReward: (_, __) => rewarded = true);
-    return closed.future;
-  }
-
   // --- Cleanup ---
 
   void dispose() {
     _interstitialAd?.dispose();
     _interstitialAd = null;
-    _rewardedAd?.dispose();
-    _rewardedAd = null;
   }
 }
 

@@ -7,7 +7,6 @@ import '../core/theme/app_spacing.dart';
 import '../services/app_state_service.dart';
 import '../services/onnx_inference_service.dart';
 import '../services/pro_service.dart';
-import '../widgets/native_ad_widget.dart';
 import '../widgets/settings_card.dart';
 
 /// Settings screen with model management, performance toggles, and export options.
@@ -236,7 +235,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: AppSpacing.xxl),
 
             // Native ad
-            const NativeAdWidget(),
             const SizedBox(height: AppSpacing.xxl),
 
             // About

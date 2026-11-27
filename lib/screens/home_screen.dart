@@ -17,7 +17,6 @@ import '../services/onnx_inference_service.dart';
 import '../services/photo_picker.dart';
 import '../services/result_cache.dart';
 import '../widgets/animated_upload_zone.dart';
-import '../widgets/native_ad_widget.dart';
 import '../widgets/recent_images_strip.dart';
 import '../widgets/gradient_mesh_background.dart';
 import '../widgets/status_badge.dart';
@@ -409,7 +408,6 @@ class _HomeScreenState extends State<HomeScreen>
                         const SizedBox(height: AppSpacing.lg),
 
                         // Native ad
-                        const NativeAdWidget(),
 
                         const SizedBox(height: AppSpacing.sm),
 

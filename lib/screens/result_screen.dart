@@ -11,7 +11,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:super_clipboard/super_clipboard.dart';
 import '../core/constants/app_constants.dart';
-import '../core/routing/app_router.dart';
 import '../core/routing/route_names.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
@@ -223,12 +222,14 @@ class _ResultScreenState extends State<ResultScreen>
         await Gal.putImage(file.path, album: 'BG Remover');
         HapticFeedback.mediumImpact();
         _snack(asJpeg ? 'Saved as JPEG to Photos' : 'Saved to Photos');
+        await AdMobService().afterSuccessfulSave();
       });
 
   Future<void> _share() => _busy('Preparing…', () async {
         final file = await _tempFile(await _render(), 'png');
         await Share.shareXFiles([XFile(file.path)],
             text: 'Background removed with AI Background Remover');
+        await AdMobService().afterSuccessfulSave();
       });
 
   Future<void> _copy() => _busy('Copying…', () async {
@@ -244,6 +245,7 @@ class _ResultScreenState extends State<ResultScreen>
         await clipboard.write([item]);
         HapticFeedback.lightImpact();
         _snack('Copied — paste it into any app');
+        await AdMobService().afterSuccessfulSave();
       });
 
   Future<void> _exportPreset(ExportPreset preset) =>
@@ -254,6 +256,7 @@ class _ResultScreenState extends State<ResultScreen>
         await Gal.putImage(file.path, album: 'BG Remover');
         HapticFeedback.mediumImpact();
         _snack('${preset.label} saved to Photos');
+        await AdMobService().afterSuccessfulSave();
       });
 
   void _snack(String text, {IconData icon = Icons.check_circle}) {
@@ -299,20 +302,6 @@ class _ResultScreenState extends State<ResultScreen>
     if (x != null && mounted) {
       context.pushReplacement(RouteNames.processing, extra: x);
     }
-  }
-
-  /// HD re-process: free for Pro, otherwise behind a rewarded ad.
-  Future<void> _reprocessHd() async {
-    if (!AppStateService().isPro) {
-      final earned = await AdMobService().showRewardedAd();
-      if (!earned) return;
-    }
-    if (!mounted) return;
-    context.pushReplacement(
-      RouteNames.processing,
-      extra: ProcessingArgs(widget.originalFile,
-          maxDimension: AppConstants.maxOutputDimension),
-    );
   }
 
   // --- Build ----------------------------------------------------------------
@@ -604,8 +593,6 @@ class _ResultScreenState extends State<ResultScreen>
 
   Widget _buildFooter() {
     final rs = ResponsiveSize.of(context);
-    final canHd = _hasOriginal &&
-        (AppStateService().isPro || AdMobService().isRewardedReady);
     return Padding(
       padding: rs.horizontalPadding,
       child: Row(children: [
@@ -617,22 +604,6 @@ class _ResultScreenState extends State<ResultScreen>
             style: OutlinedButton.styleFrom(padding: rs.buttonPaddingCompact),
           ),
         ),
-        if (canHd) ...[
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: _reprocessHd,
-              icon: Icon(
-                  AppStateService().isPro
-                      ? Icons.hd
-                      : Icons.play_circle_outline,
-                  size: 18),
-              label: Text(AppStateService().isPro ? 'REDO IN HD' : 'AD → HD'),
-              style:
-                  OutlinedButton.styleFrom(padding: rs.buttonPaddingCompact),
-            ),
-          ),
-        ],
       ]),
     );
   }

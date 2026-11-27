@@ -11,7 +11,6 @@ import '../services/onnx_inference_service.dart';
 import '../services/image_processing_service.dart';
 import '../services/history_service.dart';
 import '../services/result_cache.dart';
-import '../widgets/native_ad_widget.dart';
 
 /// Batch processing screen — processes multiple images sequentially,
 /// auto-saves all results to gallery.
@@ -196,9 +195,6 @@ class _BatchProcessingScreenState extends State<BatchProcessingScreen> {
                 ),
 
               const SizedBox(height: AppSpacing.xl),
-
-              // Native Advanced ad — batch runs are long waits
-              const NativeAdWidget(),
             ],
           ),
         ),

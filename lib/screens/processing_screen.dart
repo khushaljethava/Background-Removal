@@ -10,13 +10,11 @@ import '../core/routing/app_router.dart';
 import '../core/routing/route_names.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
-import '../services/admob_service.dart';
 import '../services/app_state_service.dart';
 import '../services/image_processing_service.dart';
 import '../services/history_service.dart';
 import '../services/result_cache.dart';
 import '../widgets/animated_progress_bar.dart';
-import '../widgets/native_ad_widget.dart';
 
 /// Processing screen with split view, step progress pipeline,
 /// and real-time inference timer.
@@ -124,7 +122,6 @@ class _ProcessingScreenState extends State<ProcessingScreen>
       final appState = AppStateService();
       await appState.incrementProcessCount();
 
-      await AdMobService().showInterstitialIfDue();
       if (_isCancelled) return;
 
       // Save result to cache and history
@@ -320,12 +317,6 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                 currentStep: _currentStep,
                 progress: _progress,
               ),
-            ),
-
-            // Native Advanced ad — shown while the user waits (0 height until loaded)
-            const Padding(
-              padding: AppSpacing.paddingHorizontalXl,
-              child: NativeAdWidget(),
             ),
 
             const SizedBox(height: AppSpacing.lg),

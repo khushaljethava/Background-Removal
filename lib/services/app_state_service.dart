@@ -14,15 +14,35 @@ class AppStateService {
   static const String _keyAutoSaveToGallery = 'auto_save_gallery';
   static const String _keyThemeMode = 'theme_mode';
   static const String _keyFavoriteIds = 'favorite_ids';
-  static const String _keySkipNextInterstitial = 'skip_next_interstitial';
   static const String _keyTipsSeen = 'tips_seen';
 
   SharedPreferences? _prefs;
 
+  static const String _keyFirstLaunchDone = 'v2_first_launch_done';
+  static const String _keySaveCount = 'save_count';
+
+  /// True during the app's first session; no interstitials then.
+  bool isFirstSession = true;
+
+  // --- Save counter (interstitial frequency) ---
+
+  int get saveCount => _prefs?.getInt(_keySaveCount) ?? 0;
+
+  Future<void> incrementSaveCount() async {
+    await init();
+    await _prefs!.setInt(_keySaveCount, saveCount + 1);
+  }
+
   static final ValueNotifier<String> themeModeNotifier = ValueNotifier<String>('system');
 
   Future<void> init() async {
+    final firstInit = _prefs == null;
     _prefs ??= await SharedPreferences.getInstance();
+    if (firstInit) {
+      // First launch of this install (or of v2 for updating users).
+      isFirstSession = !(_prefs!.getBool(_keyFirstLaunchDone) ?? false);
+      await _prefs!.setBool(_keyFirstLaunchDone, true);
+    }
     themeModeNotifier.value = _prefs?.getString(_keyThemeMode) ?? 'system';
     proNotifier.value = _prefs?.getBool(_keyIsPro) ?? false;
   }
@@ -34,12 +54,6 @@ class AppStateService {
   Future<void> incrementProcessCount() async {
     await init();
     await _prefs!.setInt(_keyProcessCount, processCount + 1);
-  }
-
-  /// Returns true every 3rd processing (1-indexed: 3, 6, 9...) unless user skipped.
-  bool get shouldShowInterstitial {
-    if (skipNextInterstitial) return false;
-    return processCount > 0 && processCount % 3 == 0;
   }
 
   // --- Onboarding ---
@@ -122,16 +136,6 @@ class AppStateService {
   }
 
   bool isFavorite(String id) => favoriteIds.contains(id);
-
-  // --- Skip next interstitial (rewarded ad) ---
-
-  bool get skipNextInterstitial =>
-      _prefs?.getBool(_keySkipNextInterstitial) ?? false;
-
-  Future<void> setSkipNextInterstitial(bool value) async {
-    await init();
-    await _prefs!.setBool(_keySkipNextInterstitial, value);
-  }
 
   // --- JPEG export quality (Settings slider) ---
 
