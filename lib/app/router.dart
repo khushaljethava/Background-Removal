@@ -6,7 +6,7 @@ import '../core/routing/app_router.dart' show ResultScreenArgs;
 import '../core/routing/route_names.dart';
 import '../screens/batch_screen.dart';
 import '../screens/editor_screen.dart';
-import '../screens/history_screen.dart';
+import '../screens/projects_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/processing_screen.dart';
@@ -69,7 +69,7 @@ GoRouter buildRouter({
             tab(RouteNames.home, (_) => const HomeScreen()),
           ]),
           StatefulShellBranch(routes: [
-            tab(RouteNames.projects, (_) => const HistoryScreen()),
+            tab(RouteNames.projects, (_) => const ProjectsScreen()),
           ]),
           StatefulShellBranch(routes: [
             tab(RouteNames.settings, (_) => const SettingsScreen()),

@@ -306,4 +306,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tapToEdit => 'Tap a photo to edit it';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterFavourites => 'Favourites';
+
+  @override
+  String get noProjects => 'No projects yet. Your cut-outs will show up here.';
+
+  @override
+  String get noFavourites => 'No favourites yet';
+
+  @override
+  String deleteCount(int count) {
+    return 'Delete ($count)';
+  }
+
+  @override
+  String deleteProjectsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projects',
+      one: '1 project',
+    );
+    return 'Delete $_temp0?';
+  }
+
+  @override
+  String get deleteAll => 'Delete all';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get clearSelection => 'Clear selection';
 }

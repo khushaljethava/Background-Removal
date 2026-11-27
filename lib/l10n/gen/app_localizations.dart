@@ -657,6 +657,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a photo to edit it'**
   String get tapToEdit;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get filterFavourites;
+
+  /// No description provided for @noProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No projects yet. Your cut-outs will show up here.'**
+  String get noProjects;
+
+  /// No description provided for @noFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'No favourites yet'**
+  String get noFavourites;
+
+  /// No description provided for @deleteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete ({count})'**
+  String deleteCount(int count);
+
+  /// No description provided for @deleteProjectsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count, plural, =1{1 project} other{{count} projects}}?'**
+  String deleteProjectsTitle(int count);
+
+  /// No description provided for @deleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get deleteAll;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectedCount(int count);
+
+  /// No description provided for @clearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get clearSelection;
 }
 
 class _AppLocalizationsDelegate

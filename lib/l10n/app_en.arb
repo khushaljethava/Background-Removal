@@ -131,5 +131,35 @@
   "saved": "Saved",
   "noClearSubject": "No clear subject",
   "didntWork": "Didn't work",
-  "tapToEdit": "Tap a photo to edit it"
+  "tapToEdit": "Tap a photo to edit it",
+  "filterAll": "All",
+  "filterFavourites": "Favourites",
+  "noProjects": "No projects yet. Your cut-outs will show up here.",
+  "noFavourites": "No favourites yet",
+  "deleteCount": "Delete ({count})",
+  "@deleteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteProjectsTitle": "Delete {count, plural, =1{1 project} other{{count} projects}}?",
+  "@deleteProjectsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAll": "Delete all",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearSelection": "Clear selection"
 }
