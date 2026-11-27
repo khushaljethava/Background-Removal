@@ -418,4 +418,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rateApp => 'Rate the app';
+
+  @override
+  String get eraserTitle => 'Erase objects';
+
+  @override
+  String get eraserHint => 'Brush over anything you want to remove';
+
+  @override
+  String get eraseButton => 'Erase';
+
+  @override
+  String get erasing => 'Erasing…';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get removeBackgroundNext => 'Remove background next';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardBody => 'Your erasures will be lost.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get eraseFailed => 'Couldn\'t erase that. Try a smaller area.';
+
+  @override
+  String get eraserCardSubtitle => 'Remove people or things from any photo';
 }

@@ -191,5 +191,16 @@
   "privacyPurchases": "Purchases through Google Play",
   "aboutSection": "About",
   "version": "Version",
-  "rateApp": "Rate the app"
+  "rateApp": "Rate the app",
+  "eraserTitle": "Erase objects",
+  "eraserHint": "Brush over anything you want to remove",
+  "eraseButton": "Erase",
+  "erasing": "Erasing…",
+  "clear": "Clear",
+  "removeBackgroundNext": "Remove background next",
+  "discardTitle": "Discard changes?",
+  "discardBody": "Your erasures will be lost.",
+  "discard": "Discard",
+  "eraseFailed": "Couldn't erase that. Try a smaller area.",
+  "eraserCardSubtitle": "Remove people or things from any photo"
 }

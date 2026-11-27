@@ -849,6 +849,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate the app'**
   String get rateApp;
+
+  /// No description provided for @eraserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase objects'**
+  String get eraserTitle;
+
+  /// No description provided for @eraserHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush over anything you want to remove'**
+  String get eraserHint;
+
+  /// No description provided for @eraseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get eraseButton;
+
+  /// No description provided for @erasing.
+  ///
+  /// In en, this message translates to:
+  /// **'Erasing…'**
+  String get erasing;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @removeBackgroundNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove background next'**
+  String get removeBackgroundNext;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your erasures will be lost.'**
+  String get discardBody;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @eraseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t erase that. Try a smaller area.'**
+  String get eraseFailed;
+
+  /// No description provided for @eraserCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove people or things from any photo'**
+  String get eraserCardSubtitle;
 }
 
 class _AppLocalizationsDelegate

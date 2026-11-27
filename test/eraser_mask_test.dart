@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:bg_remover/services/eraser_mask.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
