@@ -10,5 +10,16 @@
   "onboardingPoint2": "Nothing is uploaded, ever",
   "onboardingPoint3": "Free to use, every feature",
   "choosePhoto": "Choose a photo",
-  "skip": "Skip"
+  "skip": "Skip",
+  "privacyLine": "Photos never leave your phone · works offline",
+  "camera": "Camera",
+  "several": "Several",
+  "recent": "Recent",
+  "seeAll": "See all",
+  "betterResults": "Get better results",
+  "tipsTitle": "Tips for clean cut-outs",
+  "tip1": "Pick photos where the subject stands out from the background.",
+  "tip2": "People, pets and products work best.",
+  "tip3": "Use Touch up in the editor to fix small spots by hand.",
+  "openProject": "Open project"
 }

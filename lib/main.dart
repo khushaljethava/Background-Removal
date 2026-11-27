@@ -10,6 +10,7 @@ import 'services/admob_service.dart';
 import 'services/app_state_service.dart';
 import 'services/history_service.dart';
 import 'services/incoming_share.dart';
+import 'services/onnx_inference_service.dart';
 import 'services/pro_service.dart';
 import 'services/project_store.dart';
 
@@ -43,6 +44,10 @@ void main() async {
 
   // Projects (imports v1 history + favourites on first run)
   ProjectStore.instance.load(legacyFavorites: AppStateService().favoriteIds);
+
+  // Warm up the on-device remover so the first photo is quick
+  OnnxInferenceService().initSession().catchError(
+      (Object e) => debugPrint('Remover warm-up failed: $e'));
 
   // Images shared into the app wait here until the user is past onboarding
   IncomingShare.instance.start();

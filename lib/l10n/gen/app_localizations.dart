@@ -159,6 +159,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip'**
   String get skip;
+
+  /// No description provided for @privacyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos never leave your phone · works offline'**
+  String get privacyLine;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @several.
+  ///
+  /// In en, this message translates to:
+  /// **'Several'**
+  String get several;
+
+  /// No description provided for @recent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get recent;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @betterResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Get better results'**
+  String get betterResults;
+
+  /// No description provided for @tipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips for clean cut-outs'**
+  String get tipsTitle;
+
+  /// No description provided for @tip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick photos where the subject stands out from the background.'**
+  String get tip1;
+
+  /// No description provided for @tip2.
+  ///
+  /// In en, this message translates to:
+  /// **'People, pets and products work best.'**
+  String get tip2;
+
+  /// No description provided for @tip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Touch up in the editor to fix small spots by hand.'**
+  String get tip3;
+
+  /// No description provided for @openProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Open project'**
+  String get openProject;
 }
 
 class _AppLocalizationsDelegate

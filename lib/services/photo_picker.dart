@@ -18,6 +18,18 @@ class PhotoPicker {
     return [for (final x in xs) File(x.path)];
   }
 
+  /// Android can kill the app while the camera is open; this returns the
+  /// photo taken in that case (null otherwise or on other platforms).
+  Future<File?> retrieveLostPhoto() async {
+    try {
+      final r = await ImagePicker().retrieveLostData();
+      final x = r.file ?? (r.files?.isNotEmpty == true ? r.files!.first : null);
+      return x == null ? null : _copyToTemp(x);
+    } catch (_) {
+      return null; // not supported on this platform
+    }
+  }
+
   /// Camera captures can live at a path Android cleans up; keep our own copy.
   static Future<File> _copyToTemp(XFile x) async {
     final dir = await getTemporaryDirectory();

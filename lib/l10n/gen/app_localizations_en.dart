@@ -41,4 +41,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skip => 'Skip';
+
+  @override
+  String get privacyLine => 'Photos never leave your phone · works offline';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get several => 'Several';
+
+  @override
+  String get recent => 'Recent';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get betterResults => 'Get better results';
+
+  @override
+  String get tipsTitle => 'Tips for clean cut-outs';
+
+  @override
+  String get tip1 =>
+      'Pick photos where the subject stands out from the background.';
+
+  @override
+  String get tip2 => 'People, pets and products work best.';
+
+  @override
+  String get tip3 => 'Use Touch up in the editor to fix small spots by hand.';
+
+  @override
+  String get openProject => 'Open project';
 }
