@@ -159,4 +159,18 @@ void main() {
     expect(reloaded.projects.value.single.edit, {'i': 9});
     expect(reloaded.projects.value.single.favorite, isFalse);
   });
+
+  test('add before load keeps existing projects', () async {
+    // Startup loads in the background; a shared photo can finish first.
+    final first = newStore();
+    await first.load();
+    await first.add(original: source('old.jpg'), cutoutPng: png);
+
+    final store = newStore(); // load() not called yet
+    final p = await store.add(original: source('new.jpg'), cutoutPng: png);
+    await store.load();
+    final ids = store.projects.value.map((e) => e.id);
+    expect(ids, contains(p.id));
+    expect(ids.length, 2);
+  });
 }

@@ -76,7 +76,7 @@ class ProjectStore {
 
   Directory? _root;
   Directory? _legacy;
-  bool _loaded = false;
+  Future<void>? _loading;
 
   File get _index => File('${_root!.path}/index.json');
   Directory _dirOf(String id) => Directory('${_root!.path}/$id');
@@ -88,8 +88,12 @@ class ProjectStore {
     return null;
   }
 
-  Future<void> load({Set<String> legacyFavorites = const {}}) async {
-    if (_loaded) return;
+  /// Loads once; later calls (and every write) wait for the same load, so a
+  /// write that races startup can't drop existing projects.
+  Future<void> load({Set<String> legacyFavorites = const {}}) =>
+      _loading ??= _load(legacyFavorites);
+
+  Future<void> _load(Set<String> legacyFavorites) async {
     if (_root == null) {
       final docs = await getApplicationDocumentsDirectory();
       _root = Directory('${docs.path}/projects');
@@ -113,7 +117,6 @@ class ProjectStore {
     list.removeWhere((p) => !File(p.cutoutPath).existsSync());
     list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     projects.value = List.unmodifiable(list);
-    _loaded = true;
   }
 
   Future<List<Project>> _migrateLegacy(Set<String> favorites) async {
@@ -146,6 +149,7 @@ class ProjectStore {
     required Uint8List cutoutPng,
     Map<String, dynamic>? edit,
   }) async {
+    await load();
     var n = DateTime.now().microsecondsSinceEpoch;
     while (_dirOf('$n').existsSync() || byId('$n') != null) {
       n++;
@@ -178,6 +182,7 @@ class ProjectStore {
 
   /// Writes a new cut-out file for [id]; older versions stay for undo.
   Future<String> newCutoutVersion(String id, Uint8List png) async {
+    await load();
     final dir = await _dirOf(id).create(recursive: true);
     final f = File(
         '${dir.path}/cutout_${DateTime.now().microsecondsSinceEpoch}.png');
@@ -187,6 +192,7 @@ class ProjectStore {
 
   /// Copies [src] (e.g. a background photo) into the project folder.
   Future<String> importFile(String id, File src) async {
+    await load();
     final dir = await _dirOf(id).create(recursive: true);
     final name = src.uri.pathSegments.last;
     final ext = name.contains('.') ? name.split('.').last.toLowerCase() : 'jpg';
@@ -198,6 +204,7 @@ class ProjectStore {
   /// Deletes cut-out versions in the project folder other than [keep]
   /// (called when the editor closes; undo history is gone by then).
   Future<void> pruneCutouts(String id, {required String keep}) async {
+    await load();
     final dir = _dirOf(id);
     if (!dir.existsSync()) return;
     await for (final e in dir.list()) {
@@ -216,6 +223,7 @@ class ProjectStore {
       _update(id, (p) => p.copyWith(favorite: favorite));
 
   Future<void> delete(Iterable<String> ids) async {
+    await load();
     final remove = ids.toSet();
     final list = [...projects.value];
     for (final p in list.where((p) => remove.contains(p.id)).toList()) {
@@ -227,8 +235,10 @@ class ProjectStore {
 
   Future<void> clearAll() => delete(projects.value.map((p) => p.id).toList());
 
-  Future<void> _update(String id, Project Function(Project) change) =>
-      _commit([for (final p in projects.value) p.id == id ? change(p) : p]);
+  Future<void> _update(String id, Project Function(Project) change) async {
+    await load();
+    await _commit([for (final p in projects.value) p.id == id ? change(p) : p]);
+  }
 
   Future<void> _deleteFiles(Project p) async {
     try {
