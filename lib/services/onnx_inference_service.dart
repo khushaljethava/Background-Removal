@@ -6,7 +6,8 @@ import 'package:path_provider/path_provider.dart';
 
 /// Loads the bundled ormbg ONNX model and runs background-removal inference.
 class OnnxInferenceService {
-  static final OnnxInferenceService _instance = OnnxInferenceService._internal();
+  static final OnnxInferenceService _instance =
+      OnnxInferenceService._internal();
   factory OnnxInferenceService() => _instance;
   OnnxInferenceService._internal();
 
@@ -69,7 +70,8 @@ class OnnxInferenceService {
   /// Initializes the ONNX Runtime session. Safe to call concurrently.
   Future<void> initSession() {
     if (_session != null) return Future.value();
-    return _initFuture ??= _createSession().whenComplete(() => _initFuture = null);
+    return _initFuture ??=
+        _createSession().whenComplete(() => _initFuture = null);
   }
 
   Future<void> _createSession() async {
@@ -78,7 +80,8 @@ class OnnxInferenceService {
       _session = await _openWithBestProvider(file.path);
     } catch (e) {
       final msg = e.toString().toLowerCase();
-      if (!msg.contains('invalid_protobuf') && !msg.contains('invalid protobuf')) {
+      if (!msg.contains('invalid_protobuf') &&
+          !msg.contains('invalid protobuf')) {
         rethrow;
       }
       // Corrupt local copy: restore from the bundled asset and retry once.
@@ -133,10 +136,10 @@ class OnnxInferenceService {
     Map<String, OrtValue>? outputs;
     try {
       outputs = await session.run({session.inputNames.first: inputTensor});
-      final data =
-          await outputs[session.outputNames.first]!.asFlattenedList();
+      final data = await outputs[session.outputNames.first]!.asFlattenedList();
       if (data is Float32List) return data;
-      return Float32List.fromList([for (final v in data) (v as num).toDouble()]);
+      return Float32List.fromList(
+          [for (final v in data) (v as num).toDouble()]);
     } finally {
       await inputTensor.dispose();
       for (final t in outputs?.values ?? const <OrtValue>[]) {

@@ -106,12 +106,13 @@ class _BatchScreenState extends State<BatchScreen> {
     if (mounted) setState(() => _running = false);
   }
 
-  /// Gallery needs distinct names; every cut-out file is called cutout*.png.
-  Future<void> _saveOne(Project p) async {
-    final copy = await File(p.cutoutPath)
-        .copy('${Directory.systemTemp.path}/bg_removed_${p.id}.png');
-    await widget.io.saveToGallery(copy.path);
-  }
+  /// Every cut-out file is called cutout*.png; gallery and share targets
+  /// need distinct names, so hand out named copies.
+  Future<File> _namedCopy(Project p) => File(p.cutoutPath)
+      .copy('${Directory.systemTemp.path}/bg_removed_${p.id}.png');
+
+  Future<void> _saveOne(Project p) async =>
+      widget.io.saveToGallery((await _namedCopy(p)).path);
 
   Future<void> _saveAll() async {
     setState(() => _busy = true);
@@ -135,8 +136,10 @@ class _BatchScreenState extends State<BatchScreen> {
   Future<void> _shareAll() async {
     setState(() => _busy = true);
     try {
-      await widget.io
-          .share([for (final i in _done) XFile(i.project!.cutoutPath)]);
+      final files = [
+        for (final i in _done) XFile((await _namedCopy(i.project!)).path)
+      ];
+      await widget.io.share(files);
       await AdMobService().afterSuccessfulSave();
     } catch (e) {
       debugPrint('Share all failed: $e');

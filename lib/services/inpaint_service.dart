@@ -30,8 +30,8 @@ class InpaintService {
           data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
           flush: true);
     }
-    OrtSessionOptions options(List<OrtProvider> p) =>
-        OrtSessionOptions(intraOpNumThreads: 4, interOpNumThreads: 1, providers: p);
+    OrtSessionOptions options(List<OrtProvider> p) => OrtSessionOptions(
+        intraOpNumThreads: 4, interOpNumThreads: 1, providers: p);
     if (Platform.isAndroid) {
       try {
         return await _ort.createSession(file.path,

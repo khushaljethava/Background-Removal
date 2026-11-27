@@ -15,8 +15,7 @@ Future<ui.Image> _decode(File f, {int? maxWidth}) async {
   final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
   final desc = await ui.ImageDescriptor.encoded(buffer);
   final codec = await desc.instantiateCodec(
-      targetWidth:
-          maxWidth != null && desc.width > maxWidth ? maxWidth : null);
+      targetWidth: maxWidth != null && desc.width > maxWidth ? maxWidth : null);
   final frame = await codec.getNextFrame();
   codec.dispose();
   desc.dispose();

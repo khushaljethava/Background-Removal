@@ -25,11 +25,16 @@ class EraserScreen extends StatefulWidget {
   final Inpaint? inpaint;
   final EditorIo io;
 
+  /// Frees the eraser model (default: closes the MI-GAN session) before the
+  /// background model runs, so low-memory phones don't hold both.
+  final Future<void> Function()? releaseModel;
+
   const EraserScreen({
     super.key,
     required this.imageFile,
     this.inpaint,
     this.io = const EditorIo(),
+    this.releaseModel,
   });
 
   @override
@@ -42,7 +47,8 @@ class _EraserScreenState extends State<EraserScreen> {
   img.Image? _image;
   ui.Image? _display;
   EraserMask? _mask;
-  final List<File> _undo = []; // previous images as temp PNGs
+  // Previous images as temp PNGs, written in the background after each erase.
+  final List<Future<File>> _undo = [];
   final List<List<Offset>> _strokes = []; // image-space, for the overlay
   final List<Offset> _live = []; // current stroke, child space
   final Set<int> _pointers = {};
@@ -65,7 +71,7 @@ class _EraserScreenState extends State<EraserScreen> {
     _display?.dispose();
     _zoom.dispose();
     for (final f in _undo) {
-      f.delete().ignore();
+      f.then((f) => f.delete()).ignore();
     }
     if (_usingDefault) InpaintService().close();
     super.dispose();
@@ -142,11 +148,11 @@ class _EraserScreenState extends State<EraserScreen> {
     try {
       final result = await _inpaint(
           image, mask.dilated(holeDilation(image.width, image.height)));
-      final backup = File(
-          '${Directory.systemTemp.path}/bg_removed_undo_${DateTime.now().microsecondsSinceEpoch}.png');
-      await backup.writeAsBytes(await compute(img.encodePng, image));
-      _undo.add(backup);
-      if (_undo.length > _maxUndo) _undo.removeAt(0).delete().ignore();
+      // Show the result first; the undo copy is written in the background.
+      _undo.add(_writeBackup(image));
+      if (_undo.length > _maxUndo) {
+        _undo.removeAt(0).then((f) => f.delete()).ignore();
+      }
       await _setImage(result);
       _clear();
       _unsaved = true;
@@ -159,9 +165,16 @@ class _EraserScreenState extends State<EraserScreen> {
     }
   }
 
+  Future<File> _writeBackup(img.Image image) async {
+    final f = File(
+        '${Directory.systemTemp.path}/bg_removed_undo_${DateTime.now().microsecondsSinceEpoch}.png');
+    await f.writeAsBytes(await compute(img.encodePng, image));
+    return f;
+  }
+
   Future<void> _undoLast() async {
     if (_undo.isEmpty) return;
-    final f = _undo.removeLast();
+    final f = await _undo.removeLast();
     final im = await compute(img.decodePng, await f.readAsBytes());
     f.delete().ignore();
     if (im != null) await _setImage(im);
@@ -220,6 +233,7 @@ class _EraserScreenState extends State<EraserScreen> {
   Future<void> _removeBackgroundNext() async {
     setState(() => _busy = AppLocalizations.of(context).preparing);
     final f = await _writeTemp(jpeg: false); // lossless hand-over
+    await (widget.releaseModel ?? InpaintService().close)();
     if (!mounted) return;
     setState(() => _busy = null);
     _unsaved = false;
@@ -394,18 +408,20 @@ class _EraserScreenState extends State<EraserScreen> {
         if (_busy != null)
           Positioned.fill(
             child: ColoredBox(
-              color: scheme.scrim.withValues(alpha: 0.45),
+              color: scheme.inverseSurface.withValues(alpha: 0.7),
               child: Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const CircularProgressIndicator(),
                   const SizedBox(height: 12),
-                  Text(_busy!, style: TextStyle(color: scheme.onPrimary)),
+                  Text(_busy!,
+                      style: TextStyle(color: scheme.onInverseSurface)),
                   const SizedBox(height: 4),
                   Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.lock_outline, size: 16, color: scheme.onPrimary),
+                    Icon(Icons.lock_outline,
+                        size: 16, color: scheme.onInverseSurface),
                     const SizedBox(width: 6),
                     Text(l.happeningOnPhone,
-                        style: TextStyle(color: scheme.onPrimary)),
+                        style: TextStyle(color: scheme.onInverseSurface)),
                   ]),
                 ]),
               ),

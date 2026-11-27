@@ -25,8 +25,8 @@ class BackgroundLayer {
       };
 
   factory BackgroundLayer.fromJson(Map<String, dynamic> j) => BackgroundLayer(
-        kind: BackgroundKind.values.asNameMap()[j['kind']] ??
-            BackgroundKind.none,
+        kind:
+            BackgroundKind.values.asNameMap()[j['kind']] ?? BackgroundKind.none,
         color: j['color'] as int? ?? 0xFFFFFFFF,
         gradientIndex: j['gradientIndex'] as int? ?? 0,
         photoPath: j['photoPath'] as String?,
@@ -103,7 +103,8 @@ class EditState {
     this.extraLayers = const [],
   });
 
-  bool get isTransformed => subject.scale != 1 || subject.dx != 0 || subject.dy != 0;
+  bool get isTransformed =>
+      subject.scale != 1 || subject.dx != 0 || subject.dy != 0;
 
   EditState copyWith({
     String? cutoutPath,
@@ -162,7 +163,9 @@ int outlineColorFor(EditState s) {
 double _luminance(int argb) {
   double ch(int shift) {
     final c = ((argb >> shift) & 0xFF) / 255;
-    return c <= 0.03928 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
+    return c <= 0.03928
+        ? c / 12.92
+        : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
   }
 
   return 0.2126 * ch(16) + 0.7152 * ch(8) + 0.0722 * ch(0);

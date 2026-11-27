@@ -25,8 +25,14 @@ class PhotoChoice extends BackgroundChoice {
 }
 
 const _swatches = <int>[
-  0xFFF44336, 0xFFFF9800, 0xFFFFEB3B, 0xFF4CAF50,
-  0xFF00BCD4, 0xFF2196F3, 0xFF9C27B0, 0xFFF8BBD0,
+  0xFFF44336,
+  0xFFFF9800,
+  0xFFFFEB3B,
+  0xFF4CAF50,
+  0xFF00BCD4,
+  0xFF2196F3,
+  0xFF9C27B0,
+  0xFFF8BBD0,
 ];
 
 Future<BackgroundChoice?> showBackgroundSheet(BuildContext context,
@@ -39,16 +45,16 @@ Future<BackgroundChoice?> showBackgroundSheet(BuildContext context,
         final theme = Theme.of(context);
         void pick(BackgroundChoice c) => Navigator.pop(context, c);
         Widget chip(String key, String label,
-            {required bool selected,
-            required BackgroundChoice? choice,
-            Widget? avatar}) =>
-          ChoiceChip(
-            key: ValueKey(key),
-            label: Text(label),
-            avatar: avatar,
-            selected: selected,
-            onSelected: choice == null ? null : (_) => pick(choice),
-          );
+                {required bool selected,
+                required BackgroundChoice? choice,
+                Widget? avatar}) =>
+            ChoiceChip(
+              key: ValueKey(key),
+              label: Text(label),
+              avatar: avatar,
+              selected: selected,
+              onSelected: choice == null ? null : (_) => pick(choice),
+            );
         Widget dot(Color c) => CircleAvatar(
             backgroundColor: c,
             radius: 10,
@@ -112,7 +118,8 @@ Future<BackgroundChoice?> showBackgroundSheet(BuildContext context,
                 Text(l.bgGradients, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (final (i, (label, gradient)) in kBackgroundGradients.indexed)
+                  for (final (i, (label, gradient))
+                      in kBackgroundGradients.indexed)
                     chip('bg-gradient-$i', label,
                         avatar: Container(
                             width: 20,

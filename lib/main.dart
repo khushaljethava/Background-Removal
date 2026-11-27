@@ -34,8 +34,9 @@ void main() async {
   ProjectStore.instance.load(legacyFavorites: AppStateService().favoriteIds);
 
   // Warm up the on-device remover so the first photo is quick
-  OnnxInferenceService().initSession().catchError(
-      (Object e) => debugPrint('Remover warm-up failed: $e'));
+  OnnxInferenceService()
+      .initSession()
+      .catchError((Object e) => debugPrint('Remover warm-up failed: $e'));
 
   // Leftover export/camera temp files from earlier runs
   getTemporaryDirectory().then((tmp) async {

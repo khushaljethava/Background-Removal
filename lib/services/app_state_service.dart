@@ -14,7 +14,6 @@ class AppStateService {
   static const String _keyAutoSaveToGallery = 'auto_save_gallery';
   static const String _keyThemeMode = 'theme_mode';
   static const String _keyFavoriteIds = 'favorite_ids';
-  static const String _keyTipsSeen = 'tips_seen';
 
   SharedPreferences? _prefs;
 
@@ -33,7 +32,8 @@ class AppStateService {
     await _prefs!.setInt(_keySaveCount, saveCount + 1);
   }
 
-  static final ValueNotifier<String> themeModeNotifier = ValueNotifier<String>('system');
+  static final ValueNotifier<String> themeModeNotifier =
+      ValueNotifier<String>('system');
 
   /// Re-reads SharedPreferences (tests set mock values between cases).
   @visibleForTesting
@@ -114,7 +114,7 @@ class AppStateService {
     }
   }
 
-  // --- Favorites (history entry ids) ---
+  // --- v1 favourites (read once to migrate into projects) ---
 
   Set<String> get favoriteIds {
     final raw = _prefs?.getString(_keyFavoriteIds);
@@ -126,23 +126,6 @@ class AppStateService {
       return {};
     }
   }
-
-  Future<void> setFavoriteIds(Set<String> ids) async {
-    await init();
-    await _prefs!.setString(_keyFavoriteIds, jsonEncode(ids.toList()));
-  }
-
-  Future<void> toggleFavorite(String id) async {
-    final set = favoriteIds.toSet();
-    if (set.contains(id)) {
-      set.remove(id);
-    } else {
-      set.add(id);
-    }
-    await setFavoriteIds(set);
-  }
-
-  bool isFavorite(String id) => favoriteIds.contains(id);
 
   // --- JPEG export quality (Settings slider) ---
 
@@ -180,14 +163,5 @@ class AppStateService {
     await init();
     await _prefs!.setBool(_keyIsPro, value);
     proNotifier.value = value;
-  }
-
-  // --- Tips (first-time / how to use) ---
-
-  bool get tipsSeen => _prefs?.getBool(_keyTipsSeen) ?? false;
-
-  Future<void> setTipsSeen(bool value) async {
-    await init();
-    await _prefs!.setBool(_keyTipsSeen, value);
   }
 }

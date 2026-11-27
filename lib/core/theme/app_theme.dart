@@ -27,8 +27,8 @@ abstract final class AppTheme {
 
     return base.copyWith(
       textTheme: base.textTheme.apply(fontFamily: fontFamily).copyWith(
-            headlineMedium: base.textTheme.headlineMedium?.copyWith(
-                fontFamily: fontFamily, fontWeight: FontWeight.w800),
+            headlineMedium: base.textTheme.headlineMedium
+                ?.copyWith(fontFamily: fontFamily, fontWeight: FontWeight.w800),
             titleLarge: base.textTheme.titleLarge
                 ?.copyWith(fontFamily: fontFamily, fontWeight: FontWeight.w700),
           ),

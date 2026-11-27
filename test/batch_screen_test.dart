@@ -108,4 +108,15 @@ void main() {
     expect(store.projects.value, hasLength(2));
     expect(find.text('No clear subject'), findsOneWidget);
   });
+
+  testWidgets('Share all sends files with distinct names', (tester) async {
+    await setup();
+    await pump(tester, (f, {required maxDimension}) async => png);
+    await settle(tester, until: () => shows('Share all'));
+    await tester.tap(find.text('Share all'));
+    await settle(tester, until: () => io.shared.isNotEmpty);
+    final names = io.shared.single.map((x) => x.name).toList();
+    expect(names, hasLength(3));
+    expect(names.toSet(), hasLength(3));
+  });
 }

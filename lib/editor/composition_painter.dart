@@ -42,8 +42,8 @@ class CompositionPainter extends CustomPainter {
     final s = state.subject;
     final unit = size.width;
     canvas.save();
-    canvas.translate(
-        size.width / 2 + s.dx * size.width, size.height / 2 + s.dy * size.height);
+    canvas.translate(size.width / 2 + s.dx * size.width,
+        size.height / 2 + s.dy * size.height);
     canvas.scale(s.scale);
     canvas.translate(-size.width / 2, -size.height / 2);
 
@@ -108,8 +108,7 @@ class CompositionPainter extends CustomPainter {
             .$2;
         canvas.drawRect(rect, Paint()..shader = g.createShader(rect));
       case BackgroundKind.blur:
-        _cover(canvas, rect, images.original,
-            blurSigma: 0.04 * rect.width);
+        _cover(canvas, rect, images.original, blurSigma: 0.04 * rect.width);
       case BackgroundKind.photo:
         _cover(canvas, rect, images.backgroundPhoto);
     }

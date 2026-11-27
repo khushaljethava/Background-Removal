@@ -34,8 +34,8 @@ class PhotoPicker {
   static Future<File> _copyToTemp(XFile x) async {
     final dir = await getTemporaryDirectory();
     final ext = x.name.contains('.') ? x.name.split('.').last : 'jpg';
-    final file =
-        File('${dir.path}/camera_${DateTime.now().millisecondsSinceEpoch}.$ext');
+    final file = File(
+        '${dir.path}/camera_${DateTime.now().millisecondsSinceEpoch}.$ext');
     await file.writeAsBytes(await x.readAsBytes());
     return file;
   }

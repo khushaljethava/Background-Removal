@@ -46,7 +46,17 @@ class ProService {
         .buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
   }
 
-  Future<void> restore() => InAppPurchase.instance.restorePurchases();
+  /// Asks the store for earlier purchases; if the store can't be reached
+  /// (offline, no Play services), says so instead of throwing.
+  Future<void> restore() async {
+    error.value = null;
+    try {
+      await InAppPurchase.instance.restorePurchases();
+    } catch (e) {
+      debugPrint('Restore failed: $e');
+      error.value = "The store isn't available right now. Try again later.";
+    }
+  }
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     for (final p in purchases) {

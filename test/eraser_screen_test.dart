@@ -241,4 +241,33 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Erase'), findsOneWidget);
   });
+
+  testWidgets('Remove background next frees the eraser model first',
+      (tester) async {
+    var released = 0;
+    final router = GoRouter(initialLocation: RouteNames.eraser, routes: [
+      GoRoute(
+        path: RouteNames.eraser,
+        builder: (_, __) => EraserScreen(
+            imageFile: photo(),
+            inpaint: inpaint.call,
+            io: io,
+            releaseModel: () async => released++),
+      ),
+      GoRoute(
+          path: RouteNames.processing, builder: (_, __) => const Text('process')),
+    ]);
+    await tester.pumpWidget(MaterialApp.router(
+      theme: AppTheme.light,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    ));
+    await settle(tester,
+        until: () =>
+            find.byKey(const ValueKey('eraser-canvas')).evaluate().isNotEmpty);
+    await tester.tap(find.text('Remove background next'));
+    await settle(tester, until: () => shows('process'));
+    expect(released, 1);
+  });
 }

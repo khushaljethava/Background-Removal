@@ -99,7 +99,8 @@ class ImageProcessingService {
       }
     }
     if (maxX < 0) return Rect.zero;
-    return Rect.fromLTRB(minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
+    return Rect.fromLTRB(
+        minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
   }
 
   /// Decodes [file] upright (EXIF baked); [maxDimension] caps the longest side.
@@ -335,7 +336,9 @@ class ExportPreset {
   final bool bottomAlign; // passport: shoulders touch the bottom edge
 
   const ExportPreset(this.label, this.description, this.width, this.height,
-      {this.whiteBackground = true, this.padding = 0.1, this.bottomAlign = false});
+      {this.whiteBackground = true,
+      this.padding = 0.1,
+      this.bottomAlign = false});
 
   static const all = [
     ExportPreset('Passport', '35×45 mm · 300 dpi · white', 413, 531,

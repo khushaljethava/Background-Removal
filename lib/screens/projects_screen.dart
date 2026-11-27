@@ -186,7 +186,7 @@ class _Tile extends StatelessWidget {
               tooltip: project.favorite ? l.unfavourite : l.favourite,
               onPressed: onFavourite,
               icon: Icon(project.favorite ? Icons.star : Icons.star_border,
-                  color: project.favorite ? Colors.amber : scheme.outline),
+                  color: project.favorite ? scheme.primary : scheme.outline),
             ),
           ),
         ]),

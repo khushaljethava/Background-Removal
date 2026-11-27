@@ -82,8 +82,7 @@ class EraserMask {
 }
 
 /// Hole growth before inpainting, so object edges don't leave a halo.
-int holeDilation(int w, int h) =>
-    math.max(2, (0.01 * math.min(w, h)).round());
+int holeDilation(int w, int h) => math.max(2, (0.01 * math.min(w, h)).round());
 
 /// RGB image → planar bytes [R..., G..., B...] (CHW), as the model wants.
 Uint8List rgbToChw(img.Image im) {

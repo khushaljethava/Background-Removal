@@ -46,8 +46,9 @@ class _ColorPickerState extends State<_ColorPicker> {
             Slider(
               value: _hsv.hue,
               max: 360,
-              onChanged: (v) => setState(() =>
-                  _hsv = _hsv.withHue(v).withSaturation(
+              onChanged: (v) => setState(() => _hsv = _hsv
+                  .withHue(v)
+                  .withSaturation(
                       _hsv.saturation == 0 ? 0.8 : _hsv.saturation)),
             ),
             Text(l.brightness),

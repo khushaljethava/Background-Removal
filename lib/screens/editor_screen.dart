@@ -537,13 +537,19 @@ class _EditorScreenState extends State<EditorScreen> {
                       fit: BoxFit.fill, cacheWidth: 1200),
                 if (_busy != null)
                   ColoredBox(
-                    color: Colors.black45,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .inverseSurface
+                        .withValues(alpha: 0.7),
                     child: Center(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         const CircularProgressIndicator(),
                         const SizedBox(height: 12),
                         Text(_busy!,
-                            style: const TextStyle(color: Colors.white)),
+                            style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onInverseSurface)),
                       ]),
                     ),
                   ),

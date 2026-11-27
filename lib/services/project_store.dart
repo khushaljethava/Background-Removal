@@ -184,8 +184,8 @@ class ProjectStore {
   Future<String> newCutoutVersion(String id, Uint8List png) async {
     await load();
     final dir = await _dirOf(id).create(recursive: true);
-    final f = File(
-        '${dir.path}/cutout_${DateTime.now().microsecondsSinceEpoch}.png');
+    final f =
+        File('${dir.path}/cutout_${DateTime.now().microsecondsSinceEpoch}.png');
     await f.writeAsBytes(png, flush: true);
     return f.path;
   }
