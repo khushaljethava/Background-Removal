@@ -291,6 +291,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save to Photos automatically. You can still save it from the editor.'**
   String get autoSaveFailed;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @favourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite'**
+  String get favourite;
+
+  /// No description provided for @unfavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get unfavourite;
+
+  /// No description provided for @deleteProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete project'**
+  String get deleteProject;
+
+  /// No description provided for @deleteProjectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the cut-out from this app. Photos you saved stay in your gallery.'**
+  String get deleteProjectBody;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @holdToSeeOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to see original'**
+  String get holdToSeeOriginal;
+
+  /// No description provided for @toolBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get toolBackground;
+
+  /// No description provided for @toolShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow'**
+  String get toolShadow;
+
+  /// No description provided for @toolOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get toolOutline;
+
+  /// No description provided for @toolTouchUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch up'**
+  String get toolTouchUp;
+
+  /// No description provided for @toolCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get toolCrop;
+
+  /// No description provided for @toolSizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes'**
+  String get toolSizes;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @saveAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as {format}'**
+  String saveAs(String format);
+
+  /// No description provided for @saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get saving;
+
+  /// No description provided for @preparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get preparing;
+
+  /// No description provided for @savedToPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Photos'**
+  String get savedToPhotos;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Paste it into any app.'**
+  String get copied;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save to Photos. Check the app\'s Photos permission.'**
+  String get saveFailed;
+
+  /// No description provided for @actionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get actionFailed;
+
+  /// No description provided for @bgNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get bgNone;
+
+  /// No description provided for @bgWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get bgWhite;
+
+  /// No description provided for @bgBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get bgBlack;
+
+  /// No description provided for @bgCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom colour'**
+  String get bgCustom;
+
+  /// No description provided for @bgBlur.
+  ///
+  /// In en, this message translates to:
+  /// **'Blur'**
+  String get bgBlur;
+
+  /// No description provided for @bgPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo…'**
+  String get bgPhoto;
+
+  /// No description provided for @bgColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get bgColours;
+
+  /// No description provided for @bgGradients.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradients'**
+  String get bgGradients;
+
+  /// No description provided for @bgOther.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get bgOther;
+
+  /// No description provided for @pickColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a colour'**
+  String get pickColour;
+
+  /// No description provided for @useColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Use colour'**
+  String get useColour;
+
+  /// No description provided for @hue.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get hue;
+
+  /// No description provided for @brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get brightness;
+
+  /// No description provided for @outlineColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline colour'**
+  String get outlineColour;
+
+  /// No description provided for @auto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get auto;
+
+  /// No description provided for @exportFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a ready-made size'**
+  String get exportFor;
+
+  /// No description provided for @presetSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved to Photos'**
+  String presetSaved(String name);
+
+  /// No description provided for @shareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Made with {appName}'**
+  String shareText(String appName);
+
+  /// No description provided for @projectMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This project is no longer available.'**
+  String get projectMissing;
 }
 
 class _AppLocalizationsDelegate

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import '../core/theme/app_colors.dart';
 
-/// Custom painter for checkerboard pattern indicating transparency.
+/// The usual light-grey checkerboard that means "transparent" (same in light
+/// and dark mode, like every image editor).
 class CheckerboardPainter extends CustomPainter {
   final Color color1;
   final Color color2;
   final double cellSize;
 
   const CheckerboardPainter({
-    this.color1 = AppColors.surfaceHigh,
-    this.color2 = AppColors.surfaceHighest,
+    this.color1 = const Color(0xFFFFFFFF),
+    this.color2 = const Color(0xFFE4E4E4),
     this.cellSize = 16.0,
   });
 

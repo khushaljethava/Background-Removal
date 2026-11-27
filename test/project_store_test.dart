@@ -123,4 +123,40 @@ void main() {
     final b = await store.add(original: source('b.jpg'), cutoutPng: png);
     expect(a.id, isNot(b.id));
   });
+
+  test('importFile copies into the project folder', () async {
+    final store = newStore();
+    await store.load();
+    final p = await store.add(original: source('a.jpg'), cutoutPng: png);
+    final path = await store.importFile(p.id, source('bg.jpg'));
+    expect(path, startsWith('${root.path}/${p.id}/'));
+    expect(File(path).existsSync(), isTrue);
+  });
+
+  test('pruneCutouts keeps only the current cut-out version', () async {
+    final store = newStore();
+    await store.load();
+    final p = await store.add(original: source('a.jpg'), cutoutPng: png);
+    final v2 = await store.newCutoutVersion(p.id, png);
+    await store.pruneCutouts(p.id, keep: v2);
+    expect(File(v2).existsSync(), isTrue);
+    expect(File(p.cutoutPath).existsSync(), isFalse);
+    expect(File(p.originalPath!).existsSync(), isTrue);
+  });
+
+  test('overlapping writes do not race on the index file', () async {
+    final store = newStore();
+    await store.load();
+    final p = await store.add(original: source('a.jpg'), cutoutPng: png);
+    await Future.wait([
+      for (var i = 0; i < 10; i++) ...[
+        store.saveEdit(p.id, cutoutPath: p.cutoutPath, edit: {'i': i}),
+        store.setFavorite(p.id, i.isEven),
+      ]
+    ]);
+    final reloaded = newStore();
+    await reloaded.load();
+    expect(reloaded.projects.value.single.edit, {'i': 9});
+    expect(reloaded.projects.value.single.favorite, isFalse);
+  });
 }

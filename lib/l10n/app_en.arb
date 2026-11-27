@@ -32,5 +32,70 @@
   "errorBody": "We couldn't finish this photo. A smaller version usually works on phones with less memory.",
   "tryAgain": "Try again",
   "trySmaller": "Try a smaller version",
-  "autoSaveFailed": "Couldn't save to Photos automatically. You can still save it from the editor."
+  "autoSaveFailed": "Couldn't save to Photos automatically. You can still save it from the editor.",
+  "back": "Back",
+  "undo": "Undo",
+  "more": "More",
+  "favourite": "Favourite",
+  "unfavourite": "Remove from favourites",
+  "deleteProject": "Delete project",
+  "deleteProjectBody": "This removes the cut-out from this app. Photos you saved stay in your gallery.",
+  "delete": "Delete",
+  "holdToSeeOriginal": "Hold to see original",
+  "toolBackground": "Background",
+  "toolShadow": "Shadow",
+  "toolOutline": "Outline",
+  "toolTouchUp": "Touch up",
+  "toolCrop": "Crop",
+  "toolSizes": "Sizes",
+  "save": "Save",
+  "share": "Share",
+  "copy": "Copy",
+  "saveAs": "Save as {format}",
+  "@saveAs": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "saving": "Saving…",
+  "preparing": "Preparing…",
+  "savedToPhotos": "Saved to Photos",
+  "copied": "Copied. Paste it into any app.",
+  "saveFailed": "Couldn't save to Photos. Check the app's Photos permission.",
+  "actionFailed": "Something went wrong. Please try again.",
+  "bgNone": "None",
+  "bgWhite": "White",
+  "bgBlack": "Black",
+  "bgCustom": "Custom colour",
+  "bgBlur": "Blur",
+  "bgPhoto": "Photo…",
+  "bgColours": "Colours",
+  "bgGradients": "Gradients",
+  "bgOther": "More",
+  "pickColour": "Pick a colour",
+  "useColour": "Use colour",
+  "hue": "Colour",
+  "brightness": "Brightness",
+  "outlineColour": "Outline colour",
+  "auto": "Auto",
+  "exportFor": "Save a ready-made size",
+  "presetSaved": "{name} saved to Photos",
+  "@presetSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareText": "Made with {appName}",
+  "@shareText": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "projectMissing": "This project is no longer available."
 }

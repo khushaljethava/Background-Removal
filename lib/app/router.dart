@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../core/routing/app_router.dart' show ResultScreenArgs;
 import '../core/routing/route_names.dart';
 import '../screens/batch_processing_screen.dart';
+import '../screens/editor_screen.dart';
 import '../screens/history_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/onboarding_screen.dart';
@@ -13,7 +14,6 @@ import '../screens/result_screen.dart';
 import '../screens/settings_screen.dart';
 import '../services/app_state_service.dart';
 import '../services/photo_picker.dart';
-import '../services/project_store.dart';
 import 'shell.dart';
 
 typedef ScreenBuilder = Widget Function(GoRouterState state);
@@ -83,15 +83,8 @@ GoRouter buildRouter({
       ),
       GoRoute(
         path: '${RouteNames.editor}/:projectId',
-        builder: (c, s) => screen(RouteNames.editor, s, (s) {
-          // Interim: v1 result screen until the layered editor lands.
-          final p = ProjectStore.instance.byId(s.pathParameters['projectId']!);
-          if (p == null) return const Scaffold(body: SizedBox.shrink());
-          return ResultScreen(
-            originalFile: File(p.originalPath ?? ''),
-            resultPngBytes: File(p.cutoutPath).readAsBytesSync(),
-          );
-        }),
+        builder: (c, s) => screen(RouteNames.editor, s,
+            (s) => EditorScreen(projectId: s.pathParameters['projectId']!)),
       ),
       GoRoute(
         path: RouteNames.result,

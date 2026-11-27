@@ -186,6 +186,29 @@ class ProjectStore {
     return f.path;
   }
 
+  /// Copies [src] (e.g. a background photo) into the project folder.
+  Future<String> importFile(String id, File src) async {
+    final dir = await _dirOf(id).create(recursive: true);
+    final name = src.uri.pathSegments.last;
+    final ext = name.contains('.') ? name.split('.').last.toLowerCase() : 'jpg';
+    final f = await src.copy(
+        '${dir.path}/import_${DateTime.now().microsecondsSinceEpoch}.$ext');
+    return f.path;
+  }
+
+  /// Deletes cut-out versions in the project folder other than [keep]
+  /// (called when the editor closes; undo history is gone by then).
+  Future<void> pruneCutouts(String id, {required String keep}) async {
+    final dir = _dirOf(id);
+    if (!dir.existsSync()) return;
+    await for (final e in dir.list()) {
+      final name = e.uri.pathSegments.last;
+      if (e is File && name.startsWith('cutout') && e.path != keep) {
+        await e.delete();
+      }
+    }
+  }
+
   Future<void> saveEdit(String id,
           {required String cutoutPath, required Map<String, dynamic> edit}) =>
       _update(id, (p) => p.copyWith(cutoutPath: cutoutPath, edit: edit));
@@ -225,8 +248,17 @@ class ProjectStore {
     await _write(list);
   }
 
+  Future<void> _writing = Future.value();
+
   /// Write-then-rename so a crash mid-write never corrupts the index.
-  Future<void> _write(List<Project> list) async {
+  /// Writes are queued: overlapping saves would race on the temp file.
+  Future<void> _write(List<Project> list) {
+    final next = _writing.then((_) => _writeNow(list));
+    _writing = next.catchError((Object e) => debugPrint('Index write: $e'));
+    return next;
+  }
+
+  Future<void> _writeNow(List<Project> list) async {
     final tmp = File('${_index.path}.tmp');
     await tmp.writeAsString(jsonEncode([for (final p in list) p.toJson()]),
         flush: true);

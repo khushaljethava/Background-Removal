@@ -111,4 +111,144 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autoSaveFailed =>
       'Couldn\'t save to Photos automatically. You can still save it from the editor.';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get favourite => 'Favourite';
+
+  @override
+  String get unfavourite => 'Remove from favourites';
+
+  @override
+  String get deleteProject => 'Delete project';
+
+  @override
+  String get deleteProjectBody =>
+      'This removes the cut-out from this app. Photos you saved stay in your gallery.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get holdToSeeOriginal => 'Hold to see original';
+
+  @override
+  String get toolBackground => 'Background';
+
+  @override
+  String get toolShadow => 'Shadow';
+
+  @override
+  String get toolOutline => 'Outline';
+
+  @override
+  String get toolTouchUp => 'Touch up';
+
+  @override
+  String get toolCrop => 'Crop';
+
+  @override
+  String get toolSizes => 'Sizes';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String saveAs(String format) {
+    return 'Save as $format';
+  }
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get preparing => 'Preparing…';
+
+  @override
+  String get savedToPhotos => 'Saved to Photos';
+
+  @override
+  String get copied => 'Copied. Paste it into any app.';
+
+  @override
+  String get saveFailed =>
+      'Couldn\'t save to Photos. Check the app\'s Photos permission.';
+
+  @override
+  String get actionFailed => 'Something went wrong. Please try again.';
+
+  @override
+  String get bgNone => 'None';
+
+  @override
+  String get bgWhite => 'White';
+
+  @override
+  String get bgBlack => 'Black';
+
+  @override
+  String get bgCustom => 'Custom colour';
+
+  @override
+  String get bgBlur => 'Blur';
+
+  @override
+  String get bgPhoto => 'Photo…';
+
+  @override
+  String get bgColours => 'Colours';
+
+  @override
+  String get bgGradients => 'Gradients';
+
+  @override
+  String get bgOther => 'More';
+
+  @override
+  String get pickColour => 'Pick a colour';
+
+  @override
+  String get useColour => 'Use colour';
+
+  @override
+  String get hue => 'Colour';
+
+  @override
+  String get brightness => 'Brightness';
+
+  @override
+  String get outlineColour => 'Outline colour';
+
+  @override
+  String get auto => 'Auto';
+
+  @override
+  String get exportFor => 'Save a ready-made size';
+
+  @override
+  String presetSaved(String name) {
+    return '$name saved to Photos';
+  }
+
+  @override
+  String shareText(String appName) {
+    return 'Made with $appName';
+  }
+
+  @override
+  String get projectMissing => 'This project is no longer available.';
 }
