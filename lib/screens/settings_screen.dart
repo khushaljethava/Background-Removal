@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:in_app_review/in_app_review.dart' as in_app_review;
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
@@ -57,10 +56,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Settings'),
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back),
-        ),
       ),
       body: SafeArea(
         child: ListView(

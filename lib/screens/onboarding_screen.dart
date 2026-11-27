@@ -1,243 +1,83 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../core/theme/app_colors.dart';
-import '../core/theme/app_decorations.dart';
-import '../core/theme/app_spacing.dart';
+import '../l10n/gen/app_localizations.dart';
 
-/// Single-screen onboarding shown on first launch.
-class OnboardingScreen extends StatefulWidget {
-  final VoidCallback onComplete;
+/// One screen: the privacy promise and a way straight in.
+class OnboardingScreen extends StatelessWidget {
+  final VoidCallback onSkip;
+  final VoidCallback onChoosePhoto;
 
-  const OnboardingScreen({super.key, required this.onComplete});
-
-  @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
-}
-
-class _OnboardingScreenState extends State<OnboardingScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulseController;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
+  const OnboardingScreen(
+      {super.key, required this.onSkip, required this.onChoosePhoto});
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
+    final scheme = theme.colorScheme;
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxxl),
-          child: Column(
-            children: [
-              const Spacer(flex: 2),
-
-              // App icon with pulsing border
-              AnimatedBuilder(
-                animation: _pulseController,
-                builder: (context, child) {
-                  return Container(
-                    width: 112,
-                    height: 112,
-                    decoration: BoxDecoration(
-                      borderRadius: AppSpacing.borderRadiusRound,
-                      border: Border.all(
-                        color: AppColors.primaryContainer
-                            .withOpacity(0.3 * _pulseController.value),
-                        width: 4,
-                      ),
-                    ),
-                    child: Center(child: child),
-                  );
-                },
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    gradient: AppDecorations.thermalGradientOf(context),
-                    borderRadius: AppSpacing.borderRadiusRound,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primaryContainer.withOpacity(0.3),
-                        blurRadius: 32,
-                        spreadRadius: 4,
-                      ),
-                    ],
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight - 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(onPressed: onSkip, child: Text(l.skip)),
                   ),
-                  child: Icon(
-                    Icons.auto_fix_high,
-                    color: Colors.white,
-                    size: 48,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 40),
-
-              Text(
-                'BG REMOVER',
-                style: theme.textTheme.displayMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              const SizedBox(height: AppSpacing.md),
-
-              Text(
-                'Remove backgrounds instantly\nwith on-device AI',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: colorScheme.onSurface.withOpacity(0.6),
-                  height: 1.5,
-                ),
-              ),
-
-              const SizedBox(height: AppSpacing.huge),
-
-              // Feature list
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: AppDecorations.surfaceCardOf(context, radius: 16),
-                child: _FeatureRow(
-                  icon: Icons.bolt,
-                  color: AppColors.primaryContainer,
-                  title: 'Fast & Private',
-                  subtitle: 'Everything runs on your device',
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: AppDecorations.surfaceCardOf(context, radius: 16),
-                child: _FeatureRow(
-                  icon: Icons.high_quality,
-                  color: AppColors.secondary,
-                  title: 'High Quality',
-                  subtitle: 'AI-powered edge detection',
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: AppDecorations.surfaceCardOf(context, radius: 16),
-                child: _FeatureRow(
-                  icon: Icons.palette,
-                  color: AppColors.tertiaryContainer,
-                  title: 'Custom Backgrounds',
-                  subtitle: 'Transparent, solid, blur & more',
-                ),
-              ),
-
-              const Spacer(flex: 3),
-
-              // Get started button
-              SizedBox(
-                width: double.infinity,
-                child: GestureDetector(
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
-                    widget.onComplete();
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    decoration: BoxDecoration(
-                      gradient: AppDecorations.thermalGradientOf(context),
-                      borderRadius: AppSpacing.borderRadiusXl,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryContainer.withOpacity(0.25),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
+                  const SizedBox(height: 24),
+                  Center(
+                    child: Container(
+                      width: 112,
+                      height: 112,
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.lock_outline,
+                          size: 52, color: scheme.onPrimaryContainer),
                     ),
-                    child: Text(
-                      'GET STARTED',
+                  ),
+                  const SizedBox(height: 32),
+                  Text(l.headline,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2.0,
-                      ),
+                      style: theme.textTheme.headlineMedium),
+                  const SizedBox(height: 12),
+                  Text(l.onboardingBody,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge
+                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                  const SizedBox(height: 28),
+                  for (final point in [
+                    l.onboardingPoint1,
+                    l.onboardingPoint2,
+                    l.onboardingPoint3,
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(children: [
+                        Icon(Icons.check_circle, color: scheme.primary),
+                        const SizedBox(width: 12),
+                        Expanded(
+                            child:
+                                Text(point, style: theme.textTheme.bodyLarge)),
+                      ]),
                     ),
+                  const SizedBox(height: 32),
+                  FilledButton.icon(
+                    onPressed: onChoosePhoto,
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                    label: Text(l.choosePhoto),
                   ),
-                ),
+                ],
               ),
-
-              const SizedBox(height: AppSpacing.xxxl),
-            ],
+            ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _FeatureRow extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String subtitle;
-
-  const _FeatureRow({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(icon, color: color, size: 24),
-        ),
-        const SizedBox(width: AppSpacing.lg),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.5),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

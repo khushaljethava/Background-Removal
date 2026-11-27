@@ -5,10 +5,11 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'core/app_info.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'core/theme/app_theme.dart';
-import 'core/routing/app_router.dart';
+import 'app/router.dart';
 import 'services/admob_service.dart';
 import 'services/app_state_service.dart';
 import 'services/history_service.dart';
+import 'services/incoming_share.dart';
 import 'services/pro_service.dart';
 import 'services/project_store.dart';
 
@@ -43,6 +44,9 @@ void main() async {
   // Projects (imports v1 history + favourites on first run)
   ProjectStore.instance.load(legacyFavorites: AppStateService().favoriteIds);
 
+  // Images shared into the app wait here until the user is past onboarding
+  IncomingShare.instance.start();
+
   // Store connection for the "Remove ads" purchase (background)
   ProService().init();
 
@@ -66,6 +70,9 @@ class BackgroundRemoverApp extends StatefulWidget {
 }
 
 class _BackgroundRemoverAppState extends State<BackgroundRemoverApp> {
+  final _router =
+      buildRouter(onboardingDone: AppStateService().isOnboardingDone);
+
   @override
   void initState() {
     super.initState();
@@ -95,7 +102,7 @@ class _BackgroundRemoverAppState extends State<BackgroundRemoverApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: mode,
-          routerConfig: appRouter,
+          routerConfig: _router,
         );
       },
     );

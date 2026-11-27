@@ -35,6 +35,13 @@ class AppStateService {
 
   static final ValueNotifier<String> themeModeNotifier = ValueNotifier<String>('system');
 
+  /// Re-reads SharedPreferences (tests set mock values between cases).
+  @visibleForTesting
+  Future<void> reloadForTest() async {
+    _prefs = null;
+    await init();
+  }
+
   Future<void> init() async {
     final firstInit = _prefs == null;
     _prefs ??= await SharedPreferences.getInstance();

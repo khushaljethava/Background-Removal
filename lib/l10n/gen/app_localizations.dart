@@ -99,6 +99,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo Background Cleaner AI'**
   String get appName;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get navProjects;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @headline.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove backgrounds. Privately.'**
+  String get headline;
+
+  /// No description provided for @onboardingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos never leave your phone. Try it in airplane mode.'**
+  String get onboardingBody;
+
+  /// No description provided for @onboardingPoint1.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline, right on your phone'**
+  String get onboardingPoint1;
+
+  /// No description provided for @onboardingPoint2.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is uploaded, ever'**
+  String get onboardingPoint2;
+
+  /// No description provided for @onboardingPoint3.
+  ///
+  /// In en, this message translates to:
+  /// **'Free to use, every feature'**
+  String get onboardingPoint3;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get choosePhoto;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
 }
 
 class _AppLocalizationsDelegate

@@ -148,19 +148,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          onPressed: () {
-            if (_isSelectionMode) {
-              setState(() {
-                _isSelectionMode = false;
-                _selectedIds.clear();
-              });
-            } else {
-              context.pop();
-            }
-          },
-          icon: Icon(_isSelectionMode ? Icons.close : Icons.arrow_back),
-        ),
+        leading: _isSelectionMode
+            ? IconButton(
+                onPressed: () => setState(() {
+                  _isSelectionMode = false;
+                  _selectedIds.clear();
+                }),
+                icon: const Icon(Icons.close),
+              )
+            : null,
         title: Text(
           _isSelectionMode ? '${_selectedIds.length} Selected' : 'History',
           style: theme.textTheme.titleLarge,

@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import '../core/constants/app_constants.dart';
 import '../core/routing/app_router.dart';
 import '../core/routing/route_names.dart';
@@ -35,8 +34,6 @@ class _HomeScreenState extends State<HomeScreen>
   final ImagePicker _picker = ImagePicker();
   List<File> _recentImages = [];
   bool _isModelReady = false;
-  int _currentNavIndex = 0;
-  StreamSubscription<List<SharedMediaFile>>? _shareSub;
 
   @override
   void initState() {
@@ -45,35 +42,6 @@ class _HomeScreenState extends State<HomeScreen>
 
     _initModel();
     WidgetsBinding.instance.addPostFrameCallback((_) => _retrieveLostData());
-    _listenForSharedImages();
-  }
-
-  /// Images shared into the app ("Share → BG Remover"). Android only;
-  /// iOS needs a Share Extension target.
-  void _listenForSharedImages() {
-    if (!Platform.isAndroid) return;
-    final intent = ReceiveSharingIntent.instance;
-    intent.getInitialMedia().then((files) {
-      _openShared(files);
-      intent.reset();
-    }, onError: (Object e) {
-      debugPrint('Share intent failed: $e');
-    });
-    _shareSub = intent.getMediaStream().listen(_openShared,
-        onError: (Object e) => debugPrint('Share stream failed: $e'));
-  }
-
-  void _openShared(List<SharedMediaFile> shared) {
-    final files = shared
-        .where((f) => f.type == SharedMediaType.image)
-        .map((f) => File(f.path))
-        .toList();
-    if (files.isEmpty || !mounted) return;
-    if (files.length == 1) {
-      _navigateToProcessing(files.first);
-    } else {
-      context.push(RouteNames.batch, extra: files);
-    }
   }
 
   @override
@@ -100,7 +68,6 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _shareSub?.cancel();
     super.dispose();
   }
 
@@ -289,46 +256,6 @@ class _HomeScreenState extends State<HomeScreen>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentNavIndex,
-        onDestinationSelected: (index) {
-          setState(() => _currentNavIndex = index);
-          switch (index) {
-            case 1:
-              HapticFeedback.lightImpact();
-              context.push(RouteNames.history);
-            case 2:
-              _showTips();
-            case 3:
-              HapticFeedback.lightImpact();
-              context.push(RouteNames.settings);
-            default:
-              break;
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'HOME',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.photo_library_outlined),
-            selectedIcon: Icon(Icons.photo_library),
-            label: 'HISTORY',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.help_outline),
-            selectedIcon: Icon(Icons.help),
-            label: 'TIPS',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'SETTINGS',
-          ),
-        ],
-      ),
       body: Stack(
         children: [
           const GradientMeshBackground(),

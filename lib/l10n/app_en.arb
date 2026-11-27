@@ -1,4 +1,14 @@
 {
   "@@locale": "en",
-  "appName": "Photo Background Cleaner AI"
+  "appName": "Photo Background Cleaner AI",
+  "navHome": "Home",
+  "navProjects": "Projects",
+  "navSettings": "Settings",
+  "headline": "Remove backgrounds. Privately.",
+  "onboardingBody": "Your photos never leave your phone. Try it in airplane mode.",
+  "onboardingPoint1": "Works offline, right on your phone",
+  "onboardingPoint2": "Nothing is uploaded, ever",
+  "onboardingPoint3": "Free to use, every feature",
+  "choosePhoto": "Choose a photo",
+  "skip": "Skip"
 }
