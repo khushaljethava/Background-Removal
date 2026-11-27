@@ -10,6 +10,7 @@ import 'services/admob_service.dart';
 import 'services/app_state_service.dart';
 import 'services/history_service.dart';
 import 'services/pro_service.dart';
+import 'services/project_store.dart';
 
 /// AdMob App ID: ca-app-pub-1875938045281064~1329775291
 ///
@@ -38,6 +39,9 @@ void main() async {
 
   // Load history index in background
   HistoryService().load();
+
+  // Projects (imports v1 history + favourites on first run)
+  ProjectStore.instance.load(legacyFavorites: AppStateService().favoriteIds);
 
   // Store connection for the "Remove ads" purchase (background)
   ProService().init();
