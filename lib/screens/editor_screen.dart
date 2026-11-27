@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
@@ -319,12 +318,13 @@ class _EditorScreenState extends State<EditorScreen> {
   /// Runs [task] with a busy overlay; unexpected errors become a snackbar.
   Future<void> _run(String label, Future<void> Function() task) async {
     if (_busy != null || _images == null) return;
+    final failed = AppLocalizations.of(context).actionFailed;
     setState(() => _busy = label);
     try {
       await task();
     } catch (e) {
       debugPrint('Editor action failed: $e');
-      _snack(AppLocalizations.of(context).actionFailed, error: true);
+      _snack(failed, error: true);
     } finally {
       if (mounted) setState(() => _busy = null);
     }

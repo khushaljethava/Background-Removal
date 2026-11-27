@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import '../core/routing/app_router.dart' show ResultScreenArgs;
 import '../core/routing/route_names.dart';
 import '../screens/batch_screen.dart';
 import '../screens/editor_screen.dart';
@@ -10,7 +9,6 @@ import '../screens/projects_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/processing_screen.dart';
-import '../screens/result_screen.dart';
 import '../screens/settings_screen.dart';
 import '../services/app_state_service.dart';
 import '../services/photo_picker.dart';
@@ -85,17 +83,6 @@ GoRouter buildRouter({
         path: '${RouteNames.editor}/:projectId',
         builder: (c, s) => screen(RouteNames.editor, s,
             (s) => EditorScreen(projectId: s.pathParameters['projectId']!)),
-      ),
-      GoRoute(
-        path: RouteNames.result,
-        builder: (c, s) => screen(RouteNames.result, s, (s) {
-          final args = s.extra as ResultScreenArgs;
-          return ResultScreen(
-            originalFile: args.originalFile,
-            resultPngBytes: args.resultPngBytes,
-            processingTimeMs: args.processingTimeMs,
-          );
-        }),
       ),
       GoRoute(
         path: RouteNames.batch,

@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' show Rect;
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
@@ -258,39 +257,6 @@ class ImageProcessingService {
     final (rgba, w, h) = a;
     return Uint8List.fromList(img.encodePng(img.Image.fromBytes(
         width: w, height: h, bytes: rgba.buffer, numChannels: 4)));
-  }
-
-  /// Places the trimmed subject on a fixed-size canvas (passport, square…).
-  /// Returns JPEG when [ExportPreset.whiteBackground], else transparent PNG.
-  static Future<Uint8List> fitToCanvas(Uint8List fgPng, ExportPreset preset) =>
-      compute(_fitToCanvasIsolate, (fgPng, preset));
-
-  static Uint8List _fitToCanvasIsolate((Uint8List, ExportPreset) a) {
-    final (png, p) = a;
-    final decoded = img.decodePng(png);
-    if (decoded == null) throw Exception('Failed to decode result');
-    final subject = img.trim(decoded, mode: img.TrimMode.transparent);
-
-    final boxW = p.width * (1 - 2 * p.padding);
-    final boxH = p.height * (1 - (p.bottomAlign ? 1 : 2) * p.padding);
-    final scale = (boxW / subject.width) < (boxH / subject.height)
-        ? boxW / subject.width
-        : boxH / subject.height;
-    final sw = (subject.width * scale).round().clamp(1, p.width);
-    final sh = (subject.height * scale).round().clamp(1, p.height);
-    final scaled = img.copyResize(subject,
-        width: sw, height: sh, interpolation: img.Interpolation.cubic);
-
-    final canvas = img.Image(width: p.width, height: p.height, numChannels: 4);
-    if (p.whiteBackground) {
-      img.fill(canvas, color: img.ColorRgba8(255, 255, 255, 255));
-    }
-    img.compositeImage(canvas, scaled,
-        dstX: (p.width - sw) ~/ 2,
-        dstY: p.bottomAlign ? p.height - sh : (p.height - sh) ~/ 2);
-    return Uint8List.fromList(p.whiteBackground
-        ? img.encodeJpg(canvas, quality: 95)
-        : img.encodePng(canvas));
   }
 
   /// Softens edges: box-blurs only the alpha channel (2 passes ≈ gaussian).

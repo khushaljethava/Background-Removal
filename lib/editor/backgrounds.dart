@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 
-/// Preset gradient backgrounds, selected as 'gradient:<index>'.
+/// Preset gradient backgrounds (`BackgroundLayer.gradientIndex`).
 const kBackgroundGradients = <(String, Gradient)>[
   ('Studio', RadialGradient(
       colors: [Color(0xFFF7F7F7), Color(0xFFA0A0A0)], radius: 0.9)),

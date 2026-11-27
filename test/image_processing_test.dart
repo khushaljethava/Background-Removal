@@ -39,19 +39,6 @@ void main() {
     expect(img.decodeJpg(jpg)!.getPixel(0, 0).r, greaterThan(245));
   });
 
-  test('fitToCanvas: passport is white, exact size, subject bottom-aligned',
-      () async {
-    final fg = img.Image(width: 20, height: 40, numChannels: 4);
-    img.fillRect(fg, x1: 5, y1: 5, x2: 14, y2: 34,
-        color: img.ColorRgba8(200, 0, 0, 255));
-    final out = img.decodeJpg(await ImageProcessingService.fitToCanvas(
-        Uint8List.fromList(img.encodePng(fg)), ExportPreset.all.first))!;
-    expect([out.width, out.height], [413, 531]);
-    expect(out.getPixel(2, 2).g, greaterThan(245)); // white corner
-    expect(out.getPixel(206, 528).r, greaterThan(150)); // subject at bottom
-    expect(out.getPixel(206, 528).g, lessThan(80));
-  });
-
   test('blurAlpha softens a hard edge and keeps far pixels', () async {
     const w = 20, h = 4;
     final alpha = Uint8List(w * h);
