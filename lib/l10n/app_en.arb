@@ -97,5 +97,12 @@
       }
     }
   },
-  "projectMissing": "This project is no longer available."
+  "projectMissing": "This project is no longer available.",
+  "done": "Done",
+  "erase": "Erase",
+  "restore": "Restore",
+  "brushSize": "Brush size",
+  "softenEdges": "Soften edges",
+  "apply": "Apply",
+  "touchUpHint": "One finger paints · two fingers zoom and move"
 }

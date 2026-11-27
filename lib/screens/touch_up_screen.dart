@@ -5,23 +5,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
+import '../l10n/gen/app_localizations.dart';
 import '../services/image_processing_service.dart';
 import '../widgets/checkerboard_painter.dart';
 
-/// Manual mask touch-up: erase / restore brush + edge softening.
+/// Touch up: erase / restore brush + edge softening.
 ///
 /// Restore works because the result PNG keeps the original RGB under
 /// transparent pixels; restoring just sets alpha back to 255.
 /// Pops with the edited PNG bytes, or null if nothing changed.
-class RefineScreen extends StatefulWidget {
-  final Uint8List pngBytes;
-  const RefineScreen({super.key, required this.pngBytes});
+class TouchUpScreen extends StatefulWidget {
+  final Uint8List cutoutPng;
+  const TouchUpScreen({super.key, required this.cutoutPng});
 
   @override
-  State<RefineScreen> createState() => _RefineScreenState();
+  State<TouchUpScreen> createState() => _TouchUpScreenState();
 }
 
-class _RefineScreenState extends State<RefineScreen> {
+class _TouchUpScreenState extends State<TouchUpScreen> {
   Uint8List? _rgba; // straight-alpha RGBA, source of truth
   int _w = 0, _h = 0;
   ui.Image? _display;
@@ -47,7 +48,7 @@ class _RefineScreenState extends State<RefineScreen> {
   }
 
   Future<void> _load() async {
-    final (rgba, w, h) = await compute(_decodeRgba, widget.pngBytes);
+    final (rgba, w, h) = await compute(_decodeRgba, widget.cutoutPng);
     _rgba = rgba;
     _w = w;
     _h = h;
@@ -209,22 +210,27 @@ class _RefineScreenState extends State<RefineScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Refine'),
-        centerTitle: true,
+        leading: IconButton(
+          tooltip: l.cancel,
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.close),
+        ),
+        title: Text(l.toolTouchUp),
         actions: [
           IconButton(
-            tooltip: 'Undo',
+            tooltip: l.undo,
             onPressed: _undo.isEmpty || _busy ? null : _undoLast,
             icon: const Icon(Icons.undo),
           ),
           TextButton(
             onPressed: _busy ? null : _done,
-            child: const Text('DONE'),
+            child: Text(l.done),
           ),
         ],
       ),
@@ -238,27 +244,29 @@ class _RefineScreenState extends State<RefineScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SegmentedButton<bool>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                           value: true,
-                          icon: Icon(Icons.auto_fix_off),
-                          label: Text('Erase')),
+                          icon: const Icon(Icons.auto_fix_off),
+                          label: Text(l.erase)),
                       ButtonSegment(
                           value: false,
-                          icon: Icon(Icons.brush),
-                          label: Text('Restore')),
+                          icon: const Icon(Icons.brush),
+                          label: Text(l.restore)),
                     ],
                     selected: {_erase},
                     onSelectionChanged: (s) => setState(() => _erase = s.first),
                   ),
                   Row(children: [
+                    Text(l.brushSize, style: theme.textTheme.bodySmall),
+                    const SizedBox(width: 8),
                     const Icon(Icons.circle, size: 12),
                     Expanded(
                       child: Slider(
                         value: _brushPx,
                         min: 8,
                         max: 120,
-                        label: 'Brush ${_brushPx.round()}',
+                        label: '${_brushPx.round()}',
                         divisions: 28,
                         onChanged: (v) => setState(() => _brushPx = v),
                       ),
@@ -266,26 +274,25 @@ class _RefineScreenState extends State<RefineScreen> {
                     const Icon(Icons.circle, size: 24),
                   ]),
                   Row(children: [
-                    Text('Edge softness', style: theme.textTheme.bodySmall),
+                    Text(l.softenEdges, style: theme.textTheme.bodySmall),
                     Expanded(
                       child: Slider(
                         value: _softness,
                         max: 10,
                         divisions: 10,
                         label: _softness.round().toString(),
-                        onChanged: _busy
-                            ? null
-                            : (v) => setState(() => _softness = v),
+                        onChanged:
+                            _busy ? null : (v) => setState(() => _softness = v),
                       ),
                     ),
                     TextButton(
                       onPressed:
                           _softness > 0 && !_busy ? _applySoftness : null,
-                      child: const Text('APPLY'),
+                      child: Text(l.apply),
                     ),
                   ]),
                   Text(
-                    'One finger paints · two fingers zoom & pan',
+                    l.touchUpHint,
                     style: theme.textTheme.labelSmall
                         ?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
@@ -318,6 +325,7 @@ class _RefineScreenState extends State<RefineScreen> {
               child: SizedBox.fromSize(
                 size: fit,
                 child: Listener(
+                  key: const ValueKey('touch-up-canvas'),
                   onPointerDown: _onDown,
                   onPointerMove: _onMove,
                   onPointerUp: (e) => _onUp(e, fit),
@@ -327,7 +335,9 @@ class _RefineScreenState extends State<RefineScreen> {
                     children: [
                       const CheckerboardBackground(),
                       CustomPaint(
-                        painter: _RefinePainter(
+                        painter: _TouchUpPainter(
+                          eraseColor: Theme.of(context).colorScheme.error,
+                          restoreColor: Theme.of(context).colorScheme.primary,
                           image: display,
                           stroke: List.of(_stroke),
                           strokeWidth: _brushPx / _zoomScale,
@@ -341,10 +351,10 @@ class _RefineScreenState extends State<RefineScreen> {
             ),
           ),
           if (_busy)
-            const Positioned.fill(
+            Positioned.fill(
               child: ColoredBox(
-                color: Colors.black38,
-                child: Center(child: CircularProgressIndicator()),
+                color: colorSchemeScrim(context),
+                child: const Center(child: CircularProgressIndicator()),
               ),
             ),
         ],
@@ -353,13 +363,17 @@ class _RefineScreenState extends State<RefineScreen> {
   }
 }
 
-class _RefinePainter extends CustomPainter {
+class _TouchUpPainter extends CustomPainter {
   final ui.Image image;
   final List<Offset> stroke;
   final double strokeWidth;
   final bool erase;
+  final Color eraseColor;
+  final Color restoreColor;
 
-  _RefinePainter({
+  _TouchUpPainter({
+    required this.eraseColor,
+    required this.restoreColor,
     required this.image,
     required this.stroke,
     required this.strokeWidth,
@@ -376,7 +390,7 @@ class _RefinePainter extends CustomPainter {
     );
     if (stroke.isEmpty) return;
     final paint = Paint()
-      ..color = (erase ? Colors.redAccent : Colors.greenAccent).withAlpha(120)
+      ..color = (erase ? eraseColor : restoreColor).withAlpha(120)
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
@@ -394,9 +408,12 @@ class _RefinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RefinePainter old) =>
+  bool shouldRepaint(_TouchUpPainter old) =>
       old.image != image ||
       old.stroke.length != stroke.length ||
       old.erase != erase ||
       old.strokeWidth != strokeWidth;
 }
+
+Color colorSchemeScrim(BuildContext context) =>
+    Theme.of(context).colorScheme.scrim.withValues(alpha: 0.38);

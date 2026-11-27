@@ -251,4 +251,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectMissing => 'This project is no longer available.';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get erase => 'Erase';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get brushSize => 'Brush size';
+
+  @override
+  String get softenEdges => 'Soften edges';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get touchUpHint => 'One finger paints · two fingers zoom and move';
 }

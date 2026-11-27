@@ -555,6 +555,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This project is no longer available.'**
   String get projectMissing;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @erase.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get erase;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @brushSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush size'**
+  String get brushSize;
+
+  /// No description provided for @softenEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Soften edges'**
+  String get softenEdges;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @touchUpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One finger paints · two fingers zoom and move'**
+  String get touchUpHint;
 }
 
 class _AppLocalizationsDelegate

@@ -22,7 +22,7 @@ import '../widgets/background_picker.dart';
 import '../widgets/checkerboard_painter.dart';
 import '../widgets/image_compare_slider.dart';
 import '../widgets/toggle_tab.dart';
-import 'refine_screen.dart';
+import 'touch_up_screen.dart';
 
 /// Result screen: live composition editor (background, shadow, outline,
 /// move/scale subject), before/after slider, refine brush and export.
@@ -284,7 +284,7 @@ class _ResultScreenState extends State<ResultScreen>
 
   Future<void> _refine() async {
     final edited = await Navigator.of(context).push<Uint8List>(
-      MaterialPageRoute(builder: (_) => RefineScreen(pngBytes: _s.fg)),
+      MaterialPageRoute(builder: (_) => TouchUpScreen(cutoutPng: _s.fg)),
     );
     if (edited != null && mounted) _apply(_s.copyWith(fg: edited));
   }

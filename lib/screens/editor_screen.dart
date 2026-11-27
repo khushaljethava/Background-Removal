@@ -22,7 +22,7 @@ import '../services/image_processing_service.dart';
 import '../services/photo_picker.dart';
 import '../services/project_store.dart';
 import '../widgets/checkerboard_painter.dart';
-import 'refine_screen.dart';
+import 'touch_up_screen.dart';
 
 /// Platform actions the editor needs; swapped out in tests.
 class EditorIo {
@@ -287,7 +287,7 @@ class _EditorScreenState extends State<EditorScreen> {
     final bytes = await File(_s.cutoutPath).readAsBytes();
     if (!mounted) return;
     final edited = await Navigator.of(context).push<Uint8List>(
-        MaterialPageRoute(builder: (_) => RefineScreen(pngBytes: bytes)));
+        MaterialPageRoute(builder: (_) => TouchUpScreen(cutoutPng: bytes)));
     if (edited == null || !mounted) return;
     final path = await _store.newCutoutVersion(widget.projectId, edited);
     if (mounted) _apply(_s.copyWith(cutoutPath: path));
