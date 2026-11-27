@@ -43,11 +43,6 @@ class AppStateService {
     return processCount > 0 && processCount % 3 == 0;
   }
 
-  /// Returns true every 5th processing (1-indexed: 5, 10, 15...)
-  /// Offset from interstitial so they don't overlap.
-  bool get shouldShowRewardedInterstitial =>
-      processCount > 0 && processCount % 5 == 0;
-
   // --- Onboarding ---
 
   bool get isOnboardingDone => _prefs?.getBool(_keyOnboardingDone) ?? false;

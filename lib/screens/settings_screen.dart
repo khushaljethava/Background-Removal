@@ -335,11 +335,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SettingsCard(
               child: Column(
                 children: [
-                  const InfoRow(label: 'Data Processing', value: 'On-device only'),
+                  const InfoRow(label: 'Your photos', value: 'Never leave your device'),
                   const Divider(height: 24),
-                  const InfoRow(label: 'Network Access', value: 'Model download only'),
+                  const InfoRow(label: 'Ads', value: 'Google AdMob (free version)'),
                   const Divider(height: 24),
-                  const InfoRow(label: 'Analytics', value: 'None'),
+                  const InfoRow(label: 'Purchases', value: 'Google Play / App Store'),
                 ],
               ),
             ),

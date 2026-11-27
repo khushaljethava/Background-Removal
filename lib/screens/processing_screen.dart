@@ -126,11 +126,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
       final appState = AppStateService();
       await appState.incrementProcessCount();
 
-      final shownRewarded =
-          await AdMobService().showRewardedInterstitialIfDue();
-      if (!shownRewarded) {
-        await AdMobService().showInterstitialIfDue();
-      }
+      await AdMobService().showInterstitialIfDue();
       if (_isCancelled) return;
 
       // Save result to cache and history
@@ -187,7 +183,8 @@ class _ProcessingScreenState extends State<ProcessingScreen>
       }
     } catch (e) {
       if (mounted && !_isCancelled) {
-        if (!isRetry && maxDimension > 512) {
+        // Explicit HD request: show the error instead of a silent 512px result.
+        if (!isRetry && widget.maxDimension == null && maxDimension > 512) {
           setState(() {
             _isError = false;
             _errorMessage = '';

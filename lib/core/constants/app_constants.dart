@@ -8,7 +8,6 @@ abstract final class AppConstants {
 
   // --- Ad frequency ---
   static const int interstitialFrequency = 3;
-  static const int rewardedInterstitialFrequency = 5;
   static const int reviewPromptThreshold = 5;
 
   // --- Cache ---
