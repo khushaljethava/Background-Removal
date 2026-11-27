@@ -345,4 +345,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearSelection => 'Clear selection';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get savingSection => 'Saving';
+
+  @override
+  String get defaultFormat => 'Default format';
+
+  @override
+  String get formatPngHint => 'PNG keeps the background transparent';
+
+  @override
+  String get jpgQuality => 'JPG quality';
+
+  @override
+  String get autoSave => 'Save to Photos automatically';
+
+  @override
+  String get autoSaveHint => 'Every cut-out goes to your gallery right away';
+
+  @override
+  String get removeAdsSection => 'Remove ads';
+
+  @override
+  String get removeAdsBody =>
+      'Every feature stays free. Pay once to never see ads again.';
+
+  @override
+  String removeAdsButton(String price) {
+    return 'Remove ads · $price';
+  }
+
+  @override
+  String get restorePurchase => 'Restore purchase';
+
+  @override
+  String get storeUnavailable =>
+      'The store isn\'t available right now. Try again later.';
+
+  @override
+  String get adsRemoved => 'Ads removed. Thank you!';
+
+  @override
+  String get privacySection => 'Privacy';
+
+  @override
+  String get privacyPhotos => 'Your photos never leave your phone';
+
+  @override
+  String get privacyAds => 'Ads by Google AdMob in the free version';
+
+  @override
+  String get privacyPurchases => 'Purchases through Google Play';
+
+  @override
+  String get aboutSection => 'About';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get rateApp => 'Rate the app';
 }

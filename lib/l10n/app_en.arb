@@ -161,5 +161,35 @@
       }
     }
   },
-  "clearSelection": "Clear selection"
+  "clearSelection": "Clear selection",
+  "appearance": "Appearance",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+  "savingSection": "Saving",
+  "defaultFormat": "Default format",
+  "formatPngHint": "PNG keeps the background transparent",
+  "jpgQuality": "JPG quality",
+  "autoSave": "Save to Photos automatically",
+  "autoSaveHint": "Every cut-out goes to your gallery right away",
+  "removeAdsSection": "Remove ads",
+  "removeAdsBody": "Every feature stays free. Pay once to never see ads again.",
+  "removeAdsButton": "Remove ads · {price}",
+  "@removeAdsButton": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePurchase": "Restore purchase",
+  "storeUnavailable": "The store isn't available right now. Try again later.",
+  "adsRemoved": "Ads removed. Thank you!",
+  "privacySection": "Privacy",
+  "privacyPhotos": "Your photos never leave your phone",
+  "privacyAds": "Ads by Google AdMob in the free version",
+  "privacyPurchases": "Purchases through Google Play",
+  "aboutSection": "About",
+  "version": "Version",
+  "rateApp": "Rate the app"
 }

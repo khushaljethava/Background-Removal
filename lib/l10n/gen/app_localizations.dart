@@ -711,6 +711,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear selection'**
   String get clearSelection;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @savingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get savingSection;
+
+  /// No description provided for @defaultFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Default format'**
+  String get defaultFormat;
+
+  /// No description provided for @formatPngHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG keeps the background transparent'**
+  String get formatPngHint;
+
+  /// No description provided for @jpgQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG quality'**
+  String get jpgQuality;
+
+  /// No description provided for @autoSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Photos automatically'**
+  String get autoSave;
+
+  /// No description provided for @autoSaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cut-out goes to your gallery right away'**
+  String get autoSaveHint;
+
+  /// No description provided for @removeAdsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads'**
+  String get removeAdsSection;
+
+  /// No description provided for @removeAdsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every feature stays free. Pay once to never see ads again.'**
+  String get removeAdsBody;
+
+  /// No description provided for @removeAdsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads · {price}'**
+  String removeAdsButton(String price);
+
+  /// No description provided for @restorePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchase'**
+  String get restorePurchase;
+
+  /// No description provided for @storeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The store isn\'t available right now. Try again later.'**
+  String get storeUnavailable;
+
+  /// No description provided for @adsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads removed. Thank you!'**
+  String get adsRemoved;
+
+  /// No description provided for @privacySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacySection;
+
+  /// No description provided for @privacyPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos never leave your phone'**
+  String get privacyPhotos;
+
+  /// No description provided for @privacyAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads by Google AdMob in the free version'**
+  String get privacyAds;
+
+  /// No description provided for @privacyPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases through Google Play'**
+  String get privacyPurchases;
+
+  /// No description provided for @aboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutSection;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// No description provided for @rateApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate the app'**
+  String get rateApp;
 }
 
 class _AppLocalizationsDelegate
